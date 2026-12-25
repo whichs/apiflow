@@ -1,0 +1,565 @@
+{
+  "apiHome": {
+    "meta": {
+      "title": "APIKEY — AI 大模型 API 资源，转化为收益",
+      "description": "通过 APIKEY 出售来自 OpenAI、Anthropic、Google、AWS、Azure 及其他 15+ 家服务商的 AI API 额度。"
+    },
+    "skip": "跳转到主要内容",
+    "brandHome": "APIKEY 首页",
+    "navigationLabel": "主导航",
+    "headerNav": {
+      "rates": "费率",
+      "earnings": "收益",
+      "contact": "联系我们",
+      "referrals": "推荐奖励"
+    },
+    "nav": {
+      "platforms": "平台与收购报价",
+      "workflow": "合作流程",
+      "earnings": "收益与结算",
+      "faq": "常见问题",
+      "register": "出售 API 额度",
+      "openMenu": "打开页面导航"
+    },
+    "hero": {
+      "eyebrow": "面向 AI 模型 API 资源供应商",
+      "title": "<lead>通过简单易用的</lead><marketplace>API 交易市场</marketplace>，<credits>出售 AI 额度。</credits>",
+      "description": "向 <brand>APIKEY</brand> 出售您来自 <brand>OpenAI</brand>、<brand>Anthropic</brand>、<brand>Google</brand>、<brand>AWS</brand>、<brand>Azure</brand> 等 15+ 家提供商的 AI API 额度，按客户的有效用量赚取收益，并通过最快速的区块链方式——TRC20 网络上的 USDT 接收结算款项。",
+      "primaryAction": "开始出售",
+      "secondaryAction": "查看价格",
+      "constellationLabel": "探索 APIKEY 上精选的 AI 品牌。",
+      "constellationPause": "暂停动画",
+      "constellationResume": "继续动画",
+      "constellationHighlight": "突出显示 {brand}",
+      "constellationHint": "将鼠标悬停在标志上、使用键盘聚焦或轻点，即可查看它的连接。",
+      "dashboard": {
+        "sampleLabel": "示例数据",
+        "title": "您的收益 — 最近 7 天",
+        "changeLabel": "较前 7 天",
+        "usageLabel": "API 用量 — 最近 7 天",
+        "resourcesLabel": "活跃资源",
+        "status": "收益",
+        "trendLabel": "收益趋势",
+        "rateLabel": "示例费率：{rate} USDT / $1 USD",
+        "rateDescription": "示例供应商费率：每 $1 USD 已接受的 API 用量对应 {rate} USDT。实际费率因供应商和渠道而异。",
+        "chartDescription": "示例累计收益在 7 天内从 0.00 增长至 807.50 USDT，包含持平时段且不会下降。"
+      },
+      "benefits": {
+        "usage": "按使用量获得收益",
+        "payment": "付款保障",
+        "buyers": "已验证的买家",
+        "withdrawal": "清晰的提现流程",
+        "infrastructure": "可靠的基础设施",
+        "support": "24/7 全天候支持",
+        "escrow": "托管保障转账",
+        "blockchain": "最快速的区块链支付",
+        "identity": "身份保护",
+        "keys": "安全的密钥",
+        "transparency": "透明的收益",
+        "control": "卖家全面掌控"
+      },
+      "features": {
+        "usage": "按用量赚取收益",
+        "rates": "透明费率",
+        "records": "记录可查",
+        "settlement": "USDT 结算"
+      },
+      "trustLabel": "平台功能",
+      "trustUsage": "按有效使用计算收益",
+      "trustTerms": "最快速的区块链方式：通过 TRC20 支付 USDT"
+    },
+    "eligibility": {
+      "eyebrow": "提交之前",
+      "title": "仅提交您拥有或已获授权提供的资源。",
+      "description": "资源需符合平台当前准入要求。提交前，请确认平台类型并准确填写相关信息。",
+      "authorizedTitle": "具备授权",
+      "authorizedDescription": "您拥有或控制该资源，并有权将其提供给平台使用。",
+      "availableTitle": "有效可用",
+      "availableDescription": "资源处于可用状态，并符合平台当前要求。",
+      "accurateTitle": "信息准确",
+      "accurateDescription": "平台、资源类型、额度及其他所需信息填写准确。"
+    },
+    "workflow": {
+      "eyebrow": "清晰的供应流程",
+      "title": "从 API 额度到结算。",
+      "description": "选择渠道和报价，提交合规资源，在供应商门户查看已接受用量。",
+      "registerTitle": "注册供应商账号",
+      "registerDescription": "注册后进入供应商门户。",
+      "submitTitle": "上传符合要求的 API 资源",
+      "submitDescription": "仅提交您拥有或获授权供应的资源。在密钥状态页查看验证结果与错误。",
+      "confirmTitle": "选择渠道和报价",
+      "confirmDescription": "上传前查看允许的报价范围。新报价仅适用于之后上传的密钥。",
+      "earnTitle": "查看用量并申请结算",
+      "earnDescription": "收益按已接受用量 × 锁定供应商单价计算。通过 TRC20 申请 USDT 结算。"
+    },
+    "benefits": {
+      "eyebrow": "为什么选择 APIKEY",
+      "title": "清楚知道提交什么、如何产生收益、哪些记录可查。",
+      "description": "将资源、用量记录、有效价格和结算参考信息统一连接在供应商工作台中。",
+      "simpleTitle": "提交简单",
+      "simpleDescription": "清晰的流程说明每类支持平台需要填写哪些信息。",
+      "clearTitle": "收益规则清楚",
+      "clearDescription": "供应前可查看适用价格、生效时间及价格变化预告。",
+      "recordsTitle": "记录可查",
+      "recordsDescription": "在供应商工作台查看资源状态、已接受用量、结算单及付款记录。"
+    },
+    "earnings": {
+      "eyebrow": "收益与结算",
+      "title": "<lead>收益清晰，</lead>采用最快速的区块链结算方式。",
+      "description": "收益按照已接受用量和该资源当时有效的供应价格计算。提交结算申请后，将通过 TRC20 网络以 USDT 支付。",
+      "formulaLabel": "核心计算方式",
+      "formula": "供应商收益 = 有效使用量 × 约定供应价格",
+      "formulaAccessible": "供应商收益等于有效使用量乘以约定供应价格。",
+      "formulaResult": "供应商收益",
+      "formulaUsage": "有效使用量",
+      "formulaRate": "约定供应价格"
+    },
+    "settlement": {
+      "eyebrow": "最快速的区块链方式",
+      "title": "通过 TRON（TRC20）网络接收 USDT。",
+      "body": "提交结算申请后，不超过 5,000 USDT 的金额将自动处理。超过 5,000 USDT 的金额将在 6 小时内人工处理。",
+      "badge": "USDT · TRC20",
+      "assetLabel": "结算资产",
+      "assetValue": "USDT",
+      "networkLabel": "结算网络",
+      "networkValue": "TRON（TRC20）",
+      "smallLabel": "不超过 5,000 USDT",
+      "smallValue": "自动处理",
+      "largeLabel": "超过 5,000 USDT",
+      "largeValue": "6 小时内人工处理"
+    },
+    "rates": {
+      "title": "支持的平台与<highlight>供应商报价</highlight>",
+      "verified": "报价最近核验日期：{date}",
+      "description": "比较各支持渠道的平台参考价和供应商可设报价范围，单位为每 $1 已接受 API 用量对应的 USDT。",
+      "unit": "每 $1 用量对应的 USDT",
+      "filterLabel": "筛选收购报价",
+      "filters": {
+        "all": "全部",
+        "direct": "直接服务商",
+        "cloud": "云平台",
+        "partner": "合作网关"
+      },
+      "searchLabel": "搜索收购报价",
+      "searchPlaceholder": "搜索服务商或渠道",
+      "searchClear": "清除搜索和筛选",
+      "resultCount": "显示 {count} 条报价",
+      "viewAllChannels": "查看全部 {count} 个渠道",
+      "showFewerChannels": "收起渠道",
+      "previewCount": "显示 {count} 个渠道中的 {shown} 个",
+      "provider": "服务商",
+      "channel": "渠道",
+      "rate": "平台参考价",
+      "effectiveAt": "生效时间",
+      "portalTime": "门户时间",
+      "status": "渠道开放状态",
+      "statusEffective": "当前生效",
+      "officialSite": "官网",
+      "officialSiteLabel": "访问 {provider} 官网",
+      "tableCaption": "APIKEY 各服务商与渠道的平台参考价及供应商可设报价范围",
+      "emptyTitle": "没有匹配的报价",
+      "emptyDescription": "请尝试其他服务商、渠道或分类。",
+      "footerPrompt": "有 API 额度要出售？",
+      "footerCta": "出售 API 额度",
+      "disclaimer": "平台价格仅供参考，并非您的个人报价。请在供应商门户确认当前价格及允许的报价范围。",
+      "statusOpen": "开放中",
+      "quoteRange": "可设报价范围",
+      "rangePending": "请在门户确认当前报价范围",
+      "quoteAction": "前往门户设置报价",
+      "quoteActionLabel": "在供应商门户为 {provider}（{channel}）设置报价（在新标签页中打开）",
+      "quoteActionCompact": "设置报价",
+      "actions": "操作"
+    },
+    "pricePolicy": {
+      "eyebrow": "供应商报价说明",
+      "title": "供应商报价与价格调整",
+      "rangeTitle": "自定义销售价格",
+      "range": "您可以在供应商门户为任何受支持的渠道设置自己的报价。",
+      "factorsTitle": "哪些因素会影响消耗速度？",
+      "factorsIntro": "您的报价、账号速率限制和模型需求都会影响额度在 APIKEY 上的消耗速度。",
+      "consumptionLabel": "消耗速度",
+      "quoteTitle": "您的报价",
+      "quote": "我们推荐使用系统报价。较低的报价可能有助于增加用量；不合理的报价可能减少最终用量。",
+      "limitsTitle": "账号速率限制",
+      "limits": "账号的 RPM 和 TPD 限制会影响消耗速度。",
+      "demandTitle": "模型需求",
+      "demand": "APIKEY 当前需要的模型可能消耗得更快。",
+      "immediateTitle": "立即生效",
+      "immediate": "价格变化立即生效。",
+      "newKeysTitle": "仅适用于新提交的 KEY",
+      "newKeys": "您的新价格只对变更后提交的 KEY 生效。",
+      "existingKeysTitle": "原有 KEY 价格不变",
+      "existingKeys": "变更前提交的 KEY 保持原有价格。"
+    },
+    "referral": {
+      "eyebrow": "推荐奖励",
+      "title": "您推荐的供应商获得收益，您也能获得奖励。",
+      "description": "使用您的邀请码或邀请链接邀请新的供应商。奖励将根据有效 API 使用所产生的入账余额计算。",
+      "metricLabel": "推荐奖励比例",
+      "metricValue": "10%",
+      "metricCaption": "有效使用所产生的入账收益",
+      "inviteTitle": "推荐注册",
+      "inviteDescription": "受邀用户必须通过您的邀请码或邀请链接注册。",
+      "rewardTitle": "奖励比例",
+      "rewardDescription": "首档奖励按受邀供应商有效 API 用量产生的入账收益计算。",
+      "capTitle": "单个用户奖励上限",
+      "capDescription": "每位受邀供应商的有效收益先按基础比例计奖。累计推荐奖励达到 1000 USDT 后，单人首档额度以外的新增收益按超额比例计奖。当前额度和比例见推荐奖励页。",
+      "payoutTitle": "USDT 结算",
+      "payoutDescription": "推荐奖励将通过 TRON（TRC20）网络以 USDT 支付。",
+      "cta": "打开 APIKEY 账户门户"
+    },
+    "faq": {
+      "eyebrow": "供应商常见问题",
+      "title": "常见问题",
+      "description": "快速了解准入要求、报价、用量和收款。",
+      "platformsQuestion": "APIKEY 支持哪些平台？",
+      "platformsAnswer": "“平台与当前收购报价”查询区展示目前可出售 API 额度的渠道。平台支持情况与报价可能随要求调整而更新。",
+      "supplierQuestion": "谁可以成为供应商？",
+      "supplierAnswer": "如果您拥有或已获授权提供符合要求的 API 资源，并能够遵守相关服务商条款及适用法律法规，即可申请。我们不接受非法获取的 API 密钥。",
+      "submitQuestion": "如何提交 API 资源？",
+      "submitAnswer": "注册供应商账号，选择平台支持的资源类型，并在供应商工作台中填写所需资源信息。",
+      "earningsQuestion": "我的收益如何计算？",
+      "earningsAnswer": "收益按照已接受用量和资源适用的供应价格计算。供应前请确认当前价格与生效时间。",
+      "visibilityQuestion": "我可以查看用量和结算记录吗？",
+      "visibilityAnswer": "供应商工作台提供资源状态监控、已接受用量记录、结算单及已记录的付款参考信息。",
+      "priceQuestion": "价格变化如何生效？",
+      "priceAnswer": "价格变化立即生效，仅对后续提交的 API Key 生效，对之前已经提交的 API Key 无效。",
+      "settlementQuestion": "结算通过什么方式支付，需要多长时间？",
+      "settlementAnswer": "APIKEY 通过 TRON（TRC20）网络以 USDT 支付结算款。请确保收款钱包支持 USDT TRC20。提交结算申请后，不超过 5,000 USDT 的金额将自动处理。超过 5,000 USDT 的金额将在 6 小时内人工处理。",
+      "supportQuestion": "如何联系 APIKEY 客服？",
+      "supportBefore": "您可以通过 Telegram 联系 APIKEY 客服：",
+      "supportHandle": "@apikey_official",
+      "supportPunctuation": "。",
+      "supportAfter": "为保障安全，请勿在聊天中发送 API Key、密码、钱包助记词或其他敏感凭据。API 资源请仅通过供应商工作台提交。",
+      "supportAccessibility": "通过 Telegram 联系 APIKEY 客服",
+      "keyStabilityQuestion": "平台如何保障 KEY 的长期稳定使用？",
+      "keyStabilityAnswer": "<steps><step>我们会为每个 KEY 安排独立的 IP，确保同一个 IP 下不会出现多个 KEY。</step><step>我们会检测内容，并拦截不合规内容。</step></steps><caution>虽然我们会全力做好各项保障，但无法保证您的 KEY 100% 不被封禁。</caution>"
+    },
+    "trustNote": "仅可提交您拥有、控制或已获明确授权提供的 API 资源。参与合作需遵守适用的服务商条款及法律法规。",
+    "cta": {
+      "eyebrow": "更清晰的供应路径",
+      "title": "准备出售您的 API 额度了吗？",
+      "description": "查看我们支持的平台和当前收购报价，然后打开 APIKEY 门户出售您的 API 额度。",
+      "primary": "出售 API 额度",
+      "supportBefore": "加入前有疑问？通过 Telegram 联系供应商客服：",
+      "supportHandle": "@apikey_official",
+      "supportAccessibility": "通过 Telegram 联系 APIKEY 供应商客服",
+      "xUpdatesBefore": "了解最新动态，请关注",
+      "xUpdatesLink": "我们的 X 主页",
+      "telegramUpdatesBefore": "获取最新公告，请订阅",
+      "telegramUpdatesLink": "我们的 Telegram 频道"
+    },
+    "footer": {
+      "description": "通过我们将您的 API 资源转化为收益。",
+      "navigationLabel": "页脚导航",
+      "rights": "API 资源供应平台",
+      "socialNavigationLabel": "官方社交媒体",
+      "xAccessibility": "访问 APIKEY 的 X 官方账号",
+      "telegramChannelAccessibility": "加入 APIKEY 的 Telegram 官方频道",
+      "telegramChannelTooltip": "加入我们的 Telegram 频道",
+      "contactLabel": "联系我们",
+      "supplierSupport": "Telegram 供应商客服",
+      "xTooltip": "在 X 上关注我们"
+    },
+    "agentProgram": {
+      "title": "成为 APIKEY 代理商或经销商",
+      "body": "运营您的专属网站，自行设置费率。您负责日常客户服务，结算和技术问题由 APIKEY 处理。",
+      "qualification": "在 APIKEY 主站通过供应资源获得的收益满 <amount>{threshold}</amount> 后，即可在主站申请。提交申请后，系统会自动开通您的专属网站。"
+    }
+  },
+  "faqLibrary": {
+    "title": "常见问题",
+    "description": "关于供应 API 资源和收款的实用解答。",
+    "searchLabel": "搜索全部常见问题",
+    "searchPlaceholder": "搜索问题和答案",
+    "clearSearch": "清除搜索",
+    "results": "{count, plural, one {# 个问题} other {# 个问题}}",
+    "noResults": "没有匹配的问题",
+    "noResultsHint": "请尝试其他关键词，或清除搜索以浏览全部问题。",
+    "categoriesLabel": "常见问题分类",
+    "categories": {
+      "gettingStarted": "入门与密钥上传",
+      "usage": "用量与稳定性",
+      "earnings": "收益、结算与验证",
+      "agents": "代理商 / 经销商"
+    },
+    "viewAll": "查看全部常见问题",
+    "needHelp": "仍需帮助？",
+    "supportLabel": "通过 Telegram 联系供应商支持",
+    "noScriptHelp": "所有答案均可在下方查看。启用 JavaScript 后即可搜索问题和答案。",
+    "items": {
+      "becomeAgent": {
+        "question": "如何申请？还需要把用户名、邮箱和子域名发给团队吗？",
+        "answer": "符合条件的供应商可在 APIKEY 主站找到「申请成为代理商」入口并填写申请表。完成申请后，系统会自动开通专属网站，无需再由团队逐个收集资料、手动提交。 <application>申请成为代理商</application>"
+      },
+      "platforms": {
+        "question": "支持哪些 AI 提供商？",
+        "answer": "支持的资源包括符合条件的 OpenAI、Anthropic 和 Google API 额度。请查看<rates>支持的平台及当前收购费率</rates>，了解全部可用渠道。可用性和费率可能随要求变化而调整。请联系我们的团队，确认您的额度是否符合条件。"
+      },
+      "batchLimit": {
+        "question": "一次可以上传多少个 API 密钥？",
+        "answer": "每批最多可以上传 20 个 API 密钥。"
+      },
+      "dailyLimit": {
+        "question": "API 密钥的每日上传上限是多少？",
+        "answer": "所有支持的平台合计每天最多可上传 500 个 API 密钥。这是共用的每日上限，并非每个提供商各有独立上限。"
+      },
+      "afterUpload": {
+        "question": "上传 API 密钥后会发生什么？",
+        "answer": "上传的 API 密钥会用于真实客户请求，并在使用时检查有效性。密钥有效时，用量会开始显示在密钥状态监控中；密钥无效时，会显示错误代码及详细信息。"
+      },
+      "earnings": {
+        "question": "我的收益如何计算？",
+        "answer": "收益等于已接受的有效用量乘以适用于该资源的生效供应商费率。供应前，请确认当前费率及生效时间。仅接入密钥不会产生收益；额度必须通过有效使用被消耗。"
+      },
+      "settlement": {
+        "question": "结算如何支付，何时到账？",
+        "answer": "APIKEY 通过 TRON（TRC20）网络以 USDT 支付结算款。请确保收款钱包支持 USDT TRC20。提交结算申请后，不超过 5,000 USDT 的金额将自动处理。超过 5,000 USDT 的金额将在 6 小时内人工处理。"
+      },
+      "withdrawalFees": {
+        "question": "提现是否收取手续费？",
+        "answer": "新账户有三次免费提现机会，用完后每次提现收取 1 USDT。三次免费机会为一次性福利，不会重置。"
+      },
+      "referrals": {
+        "question": "通过推荐可以获得多少收益？",
+        "answer": "每位受邀供应商的有效收益先按基础比例计奖。累计推荐奖励达到 1000 USDT 后，单人首档额度以外的新增收益按超额比例计奖。当前额度和比例见推荐奖励页。"
+      },
+      "billingDiscrepancy": {
+        "question": "如果提供商账单中的用量与 APIKEY 显示的最终用量不同，该怎么办？",
+        "answer": "绝大多数情况下，我们的计费是准确的。如果发现计费差异，请先等待 24 小时，让延迟的结果显示出来。如果仍有差异，请在 APIKEY 网站上针对相关 API Key 提交计费核查，并附上提供商账单页面中显示相关用量的截图。我们会在 48 小时内完成审核。如果确认存在计费错误，我们会给予补偿。第三方费率与模型原厂官方费率不一致造成的差异不在补偿范围内。"
+      },
+      "billingBasis": {
+        "question": "APIKEY 按照什么价格计算用量费用？",
+        "answer": "APIKEY 的计费标准与模型原厂公布的官方费率保持同步，例如 OpenAI 或 Anthropic（Claude）。部分第三方 API Key 的费率与这些官方费率不一致，因此可能产生计费差异。对于这类定价差异造成的计费误差，APIKEY 不予补偿。"
+      },
+      "customQuote": {
+        "question": "所有渠道都可以自定义销售价格吗？",
+        "answer": "可以。所有渠道均支持自定义销售价格。请在供应商门户设置报价，并确认当前允许的报价范围。我们推荐使用系统报价。如果希望更快消耗额度，可以选择更低的报价；不合理的报价可能影响最终用量。"
+      },
+      "billingTiming": {
+        "question": "用量计费结果需要多久才能显示？",
+        "answer": "大部分用量计费会在 15 分钟内完成，少部分结果可能需要 2 小时才会显示，极少数可能需要 24 小时。这些时间指用量计费处理时间，并非提现结算时间。"
+      },
+      "keyDisabled": {
+        "question": "如果认为 API Key 被错误停用，该怎么办？",
+        "answer": "请先查看该 API Key 返回的报错信息。如果检查后仍认为停用有误，请在 APIKEY 网站上直接针对该 Key 发起核查。绝大多数情况下，Key 的停用判断是准确的。"
+      },
+      "keyStability": {
+        "question": "平台如何保障 KEY 的长期稳定使用？",
+        "answer": "<steps><step>我们会为每个 KEY 安排独立的 IP，确保同一个 IP 下不会出现多个 KEY。</step><step>我们会检测内容，并拦截不合规内容。</step></steps><caution>虽然我们会全力做好各项保障，但无法保证您的 KEY 100% 不被封禁。</caution>"
+      },
+      "priorityUsage": {
+        "question": "如何提高我的 API 密钥的流量？",
+        "answer": "<intro>以下措施可以显著提高密钥的流量：</intro><steps><step>根据我们的需求公告，提供所需的密钥。</step><step>提供高等级密钥。</step><step>约一天后，或在系统提示时，更换并提交新密钥，然后删除旧密钥。当前系统的运行方式更有利于新提交的密钥。此建议不适用于订阅账户。</step><step>设置合理的销售价格。</step></steps>"
+      },
+      "referralRuleChanges": {
+        "question": "APIKEY 可以修改推荐奖励规则吗？",
+        "answer": "我们保留今后修改规则的权利及最终解释权。"
+      },
+      "deleteApiKey": {
+        "question": "如何删除 API 密钥？",
+        "answer": "APIKEY 不支持直接在平台上删除密钥。请登录服务商官网上的对应账号，删除密钥或撤销授权。"
+      },
+      "agentEligibility": {
+        "question": "谁可以申请成为代理商？",
+        "answer": "主站直营供应商累计供货收益达到 10,000 USDT 后可提交申请。"
+      },
+      "agentSite": {
+        "question": "专属网站是什么？",
+        "answer": "这是一个使用专属域名、并与 APIKEY 主站系统相连的网站。代理商可通过该网站推广服务和为客户提供日常支持。"
+      },
+      "agentResponsibilities": {
+        "question": "代理商可以自行设置费率吗？结算和技术问题由谁处理？",
+        "answer": "代理商可以在管理后台设置费率。日常客户沟通由代理商负责，结算及技术问题由 APIKEY 处理。"
+      },
+      "agentReferrals": {
+        "question": "通过邀请链接加入的供应商成为代理商后，原有推荐奖励如何处理？",
+        "answer": "系统会自动关联原有推荐奖励。具体计算及结算规则以平台正式说明为准。"
+      },
+      "agentBranding": {
+        "question": "可以使用自己的域名、标志或自定义首页吗？",
+        "answer": "目前，APIKEY 托管的代理商网站不支持绑定自有域名、更换标志或自定义首页代码。"
+      },
+      "agentEmployees": {
+        "question": "可以把原有员工账号迁移到专属网站吗？",
+        "answer": "不可以。目前专属网站不提供员工管理功能，原有员工账号也无法迁移。"
+      },
+      "agentSubdomain": {
+        "question": "专属网站开通后，还能修改子域名吗？",
+        "answer": "可以在管理后台修改平台分配的子域名，可修改次数以页面显示为准。托管版目前不支持绑定自有域名。"
+      },
+      "agentSupply": {
+        "question": "代理商自己也想供应 API Key，必须去主站上传吗？",
+        "answer": "不需要。代理商可以在自己的专属网站上传，也可以在 APIKEY 主站上传。"
+      },
+      "agentMarkup": {
+        "question": "为什么代理商网站的费率和主站不一样？",
+        "answer": "代理商可以设置加价比例，因此代理商网站显示的费率可能与主站不同。"
+      },
+      "agentPriceCheck": {
+        "question": "核对加价时，应该看首页的价格区间，还是单个 Key 的价格？",
+        "answer": "请核对同一个 Key 的供应商单价和最终显示价。首页价格区间使用不同的计算方式，不能直接用区间里的数字核对某个 Key 的加价。"
+      },
+      "agentInvitations": {
+        "question": "新用户通过邀请链接注册后，能马上申请代理商网站吗？",
+        "answer": "不能。邀请链接用于注册供应商账号。注册后，供应商仍需先在 APIKEY 主站通过供应资源获得满 10,000 USDT 的收益，再通过「申请成为代理商」入口自行申请。"
+      },
+      "agentCustomSite": {
+        "question": "如果需要自有域名、品牌标志或自定义首页，有其他方案吗？",
+        "answer": "有这类需求的代理商可以自行搭建网站，并通过 API 与 APIKEY 对接。这与平台托管的代理商网站是两种不同的方案，具体接口能力需另行确认。"
+      }
+    },
+    "demandNote": "对于高等级KEY，我们的系统能自动发现并会优先提供流量。",
+    "viewAllAgents": "查看全部 13 个代理商/经销商常见问题"
+  },
+  "shell": {
+    "language": "语言",
+    "changeLanguage": "更改语言。当前语言：{language}"
+  },
+  "referralRewards": {
+    "eyebrow": "推荐奖励",
+    "home": {
+      "title": "推荐供应商，赚取更多奖励",
+      "description": "邀请供应商加入 APIKEY，可按其有效用量入账收益的 {initialRate} 获得奖励，每位供应商的初始奖励上限为 {initialCap}。",
+      "qualification": "累计推荐奖励达到 {threshold} 后，即可从已达到初始奖励上限的供应商的后续符合条件收益中获得 {continuedRate} 的持续奖励。"
+    },
+    "actions": {
+      "viewRules": "查看奖励规则",
+      "inviteNow": "立即邀请",
+      "returnHome": "返回首页推荐奖励",
+      "readRules": "查看全部奖励规则"
+    },
+    "metrics": {
+      "initialRate": "初始奖励比例",
+      "initialCap": "单供应商初始奖励上限",
+      "threshold": "累计奖励资格门槛",
+      "continuedRate": "持续奖励比例"
+    },
+    "steps": {
+      "invite": {
+        "title": "邀请供应商",
+        "body": "分享您的推荐链接或邀请码。"
+      },
+      "earn": {
+        "title": "获得推荐奖励",
+        "body": "享受 {initialRate} 的奖励，每位供应商初始上限为 {initialCap}。"
+      },
+      "unlock": {
+        "title": "解锁持续奖励",
+        "body": "累计奖励达到 {threshold} 后，可按 {continuedRate} 继续获得超出每位供应商初始上限的奖励。"
+      }
+    },
+    "example": {
+      "title": "推荐链接示例",
+      "description": "仅作示意。这不是您的个人邀请链接。"
+    },
+    "page": {
+      "title": "推荐奖励",
+      "description": "邀请供应商加入 APIKEY，分享其符合条件的用量收益。了解初始奖励和持续奖励的规则。",
+      "overviewTitle": "奖励概览",
+      "rulesTitle": "奖励规则",
+      "quickStartTitle": "快速开始",
+      "faqTitle": "推荐奖励常见问题",
+      "note": "已提现的奖励计入资格门槛。此前因上限而停止发放的奖励不会追溯补发。"
+    },
+    "rules": {
+      "registration": {
+        "title": "邀请供应商注册",
+        "body": "供应商必须通过您的推荐链接或邀请码注册，其符合条件的收益才会为您产生推荐奖励。"
+      },
+      "initial": {
+        "title": "初始奖励：{initialRate}",
+        "body": "您可获得每位被推荐供应商的有效 API 用量入账收益的 {initialRate}，每位供应商的初始推荐奖励上限为 {initialCap}。"
+      },
+      "cap": {
+        "title": "取得资格前的初始上限",
+        "body": "在您的累计推荐奖励达到 {threshold} 之前，每位被推荐供应商最多可为您带来 {initialCap} 的推荐奖励。该供应商产生的推荐奖励达到此金额后，其后续推荐奖励将暂停，直到您取得资格。"
+      },
+      "qualification": {
+        "title": "取得持续奖励资格",
+        "body": "当您从所有被推荐供应商获得的累计推荐奖励达到或超过 {threshold} 时，即可继续获得超出每位供应商原有 {initialCap} 上限的奖励。"
+      },
+      "continued": {
+        "title": "持续奖励：{continuedRate}",
+        "body": "取得资格后，已为您产生 {initialCap} 推荐奖励的供应商，其后续符合条件的收益将按 {continuedRate} 为您产生奖励。尚未达到初始上限的供应商仍按 {initialRate} 计算，直到达到该上限。"
+      },
+      "withdrawals": {
+        "title": "提现不影响资格",
+        "body": "{threshold} 的门槛按累计推荐奖励计算，包括已经提现的奖励。您无需在账户余额中保留 {threshold}。"
+      },
+      "retroactive": {
+        "title": "历史奖励不补发",
+        "body": "此前因供应商已达到旧上限而未发放的奖励，不会追溯或补发。{continuedRate} 的奖励仅适用于您取得资格后的后续符合条件收益。"
+      },
+      "example": {
+        "title": "持续奖励示例",
+        "body": "您的累计推荐奖励已达到 {threshold}，且供应商 A 已为您产生 {initialCap} 的推荐奖励。如果供应商 A 随后再获得 {exampleEarnings} 的收益，您将获得 {exampleEarnings} × {continuedRate} = {exampleAdditional} 的额外推荐奖励。因此，您从供应商 A 获得的推荐奖励总额将增至 {exampleTotal}。"
+      }
+    },
+    "quickStart": {
+      "register": "注册或登录 APIKEY",
+      "link": "获取您的推荐链接或邀请码",
+      "invite": "邀请供应商注册并提供资源",
+      "earn": "从符合条件的用量中获得推荐奖励"
+    },
+    "faq": {
+      "calculation": {
+        "question": "推荐奖励如何计算？",
+        "answer": "初始奖励为每位被推荐供应商符合条件的用量入账收益的 {initialRate}，每位供应商的上限为 {initialCap}。您取得资格后，已达到该上限的供应商的后续符合条件收益将按 {continuedRate} 产生奖励。"
+      },
+      "qualification": {
+        "question": "何时解锁持续奖励？",
+        "answer": "您从所有供应商获得的累计推荐奖励必须达到或超过 {threshold}。同时，某位供应商必须已为您产生 {initialCap} 的推荐奖励，其后续符合条件的收益才会按 {continuedRate} 产生奖励。"
+      },
+      "withdrawals": {
+        "question": "提现会影响我的资格吗？",
+        "answer": "不会。已经提现的奖励仍计入 {threshold} 的累计门槛。当前账户余额不决定您的资格。"
+      },
+      "retroactive": {
+        "question": "此前受上限限制的奖励以后会补发吗？",
+        "answer": "不会。此前因旧上限而停止发放的奖励不会追溯或补发。{continuedRate} 的奖励从您取得资格后的后续符合条件收益开始计算。"
+      },
+      "ruleChanges": {
+        "question": "APIKEY 可以修改推荐奖励规则吗？",
+        "answer": "我们保留今后修改规则的权利及最终解释权。"
+      }
+    }
+  },
+  "userGuides": {
+    "title": "使用指南",
+    "description": "选择您想了解的主题，观看视频或打开相应的 PDF 指南。",
+    "nav": "指南",
+    "viewGuides": "查看使用指南",
+    "watch": "在 YouTube 上观看",
+    "openPdf": "打开 PDF",
+    "pdfMeta": "{language} · {pages} 页 · {size} MB",
+    "english": "英语",
+    "onThisPage": "本页内容",
+    "categories": {
+      "start": "从这里开始",
+      "setup": "设置账号",
+      "portal": "使用供应商工作台",
+      "providers": "按服务商上传密钥"
+    },
+    "topics": {
+      "vercel": "上传 Vercel 密钥",
+      "overview": "完整操作视频",
+      "signup": "创建账号",
+      "googleSignup": "使用 Google 注册",
+      "security": "设置安全验证",
+      "payout": "验证 TRC20 收款地址",
+      "pricing": "设置供应商报价",
+      "upload": "上传并监控密钥",
+      "settlements": "管理结算",
+      "referrals": "赚取推荐奖励",
+      "withdrawal": "提取推荐奖励",
+      "team": "管理团队",
+      "anthropic": "上传 Anthropic 的 Claude 密钥",
+      "openrouter": "上传 OpenRouter 密钥",
+      "googleCloud": "上传 Google Vertex AI 和 AI Studio 密钥",
+      "xai": "上传 xAI 的 Grok 密钥",
+      "aws": "上传 AWS 的 Claude 密钥",
+      "fireworks": "上传 Fireworks 的 Kimi 密钥"
+    }
+  }
+}

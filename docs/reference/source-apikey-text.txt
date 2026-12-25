@@ -1,0 +1,534 @@
+Skip to main content
+Rates
+How it works
+Earnings
+FAQ
+Guides
+Referrals
+English
+Contact Us
+Sell API Credits
+Sell AI Credits Through a Simple API Marketplace.
+For AI model API resource suppliers
+
+Sell your AI API credits from OpenAI, Anthropic, Google, AWS, Azure, and 15+ providers to APIKEY, earn from valid client usage, and receive your settlement using the fastest blockchain method—USDT via TRC20.
+
+Start Selling
+View Rates
+Explore featured AI brands on APIKEY.
+
+Hover, focus or tap a logo to explore its connections.
+
+APIKEY
+Usage-based earnings
+Transparent rates
+Visible records
+USDT settlement
+Supported Platforms & Supplier Rates
+
+Compare platform reference rates and permitted supplier quote ranges for each supported channel, in USDT per $1 of accepted API usage.
+
+USDT per $1 of usage
+All
+26
+Direct providers
+5
+Cloud platforms
+8
+Partner gateways
+7
+Search acquisition rates
+
+26 rates shown
+
+APIKEY platform reference rates and allowed supplier quote ranges by provider and channel
+Provider	Platform reference rate	Allowed quote range	Channel availability	Actions
+
+Anthropic (Claude API)
+Channel:
+claude-anthropic
+	0.550000	
+0.000001
+– 0.687500
+	
+Open	
+Set quote
+
+
+AWS Bedrock (Claude)
+Channel:
+claude-aws-bedrock
+	0.480000	
+0.000001
+– 0.600000
+	
+Open	
+Set quote
+
+
+AWS Bedrock (GPT)
+Channel:
+gpt-aws-bedrock
+	0.150000	
+0.000001
+– 0.187500
+	
+Open	
+Set quote
+
+
+Azure AI (Claude)
+Channel:
+claude-azure
+	0.480000	
+0.000001
+– 0.600000
+	
+Open	
+Set quote
+
+
+Google Vertex AI (Claude)
+Channel:
+claude-google-vertex
+	0.480000	
+0.000001
+– 0.600000
+	
+Open	
+Set quote
+
+
+Anthropic (Claude Max)
+Channel:
+claude-max-plan
+	0.280000	
+0.000001
+– 0.350000
+	
+Open	
+Set quote
+
+
+Nous Research (Claude)
+Channel:
+claude-nousresearch
+	0.350000	
+0.000001
+– 0.437500
+	
+Open	
+Set quote
+
+
+OpenCode (Claude)
+Channel:
+claude-opencode
+	0.350000	
+0.000001
+– 0.437500
+	
+Open	
+Set quote
+
+
+OpenRouter (Claude)
+Channel:
+claude-openrouter
+	0.550000	
+0.000001
+– 0.687500
+	
+Open	
+Set quote
+
+
+Poe (Claude)
+Channel:
+claude-poe
+	0.350000	
+0.000001
+– 0.437500
+	
+Open	
+Set quote
+
+
+TokenRouter (Claude)
+Channel:
+claude-tokenrouter
+	0.350000	
+0.000001
+– 0.437500
+	
+Open	
+Set quote
+
+
+Google AI Studio (Gemini)
+Channel:
+gemini-google-aistudio
+	0.700000	
+0.000001
+– 0.875000
+	
+Open	
+Set quote
+
+
+Google Vertex AI (Gemini)
+Channel:
+gemini-google-vertex
+	1.200000	
+0.000001
+– 1.500000
+	
+Open	
+Set quote
+
+
+Azure AI (GLM)
+Channel:
+glm-azure
+	0.150000	
+0.000001
+– 0.195000
+	
+Open	
+Set quote
+
+
+Azure OpenAI (GPT)
+Channel:
+gpt-azure
+	0.200000	
+0.000001
+– 0.240000
+	
+Open	
+Set quote
+
+
+OpenAI API (GPT)
+Channel:
+gpt-openai
+	0.300000	
+0.000001
+– 0.375000
+	
+Open	
+Set quote
+
+
+xAI API (Grok)
+Channel:
+grok-xai
+	0.240000	
+0.000001
+– 0.288000
+	
+Open	
+Set quote
+
+
+Azure AI (Kimi)
+Channel:
+kimi-azure
+	0.160000	
+0.000001
+– 0.200000
+	
+Open	
+Set quote
+
+
+Fireworks AI (Kimi)
+Channel:
+kimi-fireworks
+	0.160000	
+0.000001
+– 0.200000
+	
+Open	
+Set quote
+
+
+OpenRouter (Kimi)
+Channel:
+kimi-openrouter
+	0.160000	
+0.000001
+– 0.200000
+	
+Open	
+Set quote
+
+
+API
+Vercel (Claude)
+Channel:
+claude-vercel
+	0.550000	
+0.000001
+– 0.687500
+	
+Open	
+Set quote
+
+
+API
+OpenRouter (Gemini)
+Channel:
+gemini-openrouter
+	0.800000	
+0.400000
+– 1.000000
+	
+Open	
+Set quote
+
+
+API
+Gemini Ultra Plan
+Channel:
+gemini-ultra-plan
+	0.200000	
+0.100000
+– 0.250000
+	
+Open	
+Set quote
+
+
+API
+Vercel (Gemini)
+Channel:
+gemini-vercel
+	0.600000	
+0.000001
+– 0.750000
+	
+Open	
+Set quote
+
+
+API
+OpenRouter (GPT)
+Channel:
+gpt-openrouter
+	0.360000	
+0.000001
+– 0.450000
+	
+Open	
+Set quote
+
+
+API
+Vercel (GPT)
+Channel:
+gpt-vercel
+	0.360000	
+0.000001
+– 0.450000
+	
+Open	
+Set quote
+Have API credits to sell?
+Sell API Credits
+Supplier quotes and price changes
+Custom selling prices
+
+Set your own quote for any supported channel in the supplier portal.
+
+Immediate activation
+
+Price changes take effect immediately.
+
+New submissions only
+
+Your new price applies only to keys submitted afterward.
+
+Existing keys unchanged
+
+Keys submitted before the change keep their previous price.
+
+What affects consumption speed?
+
+Your quote, account rate limits, and model demand all affect how fast your credits are consumed on APIKEY.
+
+Consumption speed
+Your quote
+
+We recommend the system quote. Lower quotes may help usage; unreasonable quotes can reduce final usage.
+
+Account rate limits
+
+Your account’s RPM and TPD limits affect consumption speed.
+
+Model demand
+
+Models currently needed by APIKEY may be consumed faster.
+
+From API credits to settlement.
+
+Choose a channel and rate, submit eligible resources, and track accepted usage in your supplier portal.
+
+01
+Create your supplier account
+
+Register to access the supplier portal.
+
+02
+Choose a channel and rate
+
+Review the allowed range before uploading. New quotes apply only to future uploads.
+
+03
+Upload eligible API resources
+
+Submit resources you own or are authorized to supply. Track validation and errors in Key status.
+
+04
+Track usage and request settlement
+
+Accepted usage × your locked supplier rate determines earnings. Request USDT settlement via TRC20.
+
+View user guides
+Clear earnings. The fastest blockchain settlement method.
+
+Earnings are calculated from accepted usage at the supplier rate effective for the resource. Submit a settlement request to receive payment in USDT through the TRC20 network.
+
+Supplier earnings equals valid usage multiplied by agreed supplier rate.
+Supplier earnings
+=
+Valid usage
+×
+Agreed supplier rate
+USDT · TRC20
+Receive USDT through TRON (TRC20).
+
+After you submit a settlement request, amounts up to and including 5,000 USDT are processed automatically. Amounts above 5,000 USDT are processed manually within 6 hours.
+
+Settlement asset
+USDT
+Network
+TRON (TRC20)
+Up to 5,000 USDT
+Processed automatically
+Above 5,000 USDT
+Manually within 6 hours
+Know what you supply, how it earns, and what has been recorded.
+
+Keep each resource, usage record, effective rate, and settlement reference connected in one supplier workspace.
+
+Simple submission
+
+A guided flow shows which information is required for each supported platform type.
+
+Clear earnings rules
+
+Review the applicable rate, effective time, and price-change notice before supplying.
+
+Visible records
+
+Monitor resource status, accepted usage, statements, and recorded payouts in the supplier workspace.
+
+Referral rewards
+
+Earn more by referring suppliers
+
+Invite suppliers to APIKEY and earn 10% of their eligible credited usage earnings, up to an initial 100 USDT per supplier.
+
+Reach 1,000 USDT in cumulative referral rewards to unlock 5% on subsequent eligible earnings from suppliers who have already reached their initial reward cap.
+
+View reward rules
+Invite now
+Initial reward rate
+10%
+Continued reward rate
+5%
+
+Cumulative qualification threshold 1,000 USDT
+
+Invite suppliers
+
+Share your referral link or code.
+
+Earn rewards
+
+Earn 10%, up to an initial 100 USDT per supplier.
+
+Unlock continued rewards
+
+At 1,000 USDT in cumulative rewards, unlock 5% beyond each supplier’s initial cap.
+
+Example referral link
+
+Illustration only. This is not a personal invitation link.
+
+https://example.invalid/register?ref=YOURCODE
+Initial reward rate
+10%
+Initial cap per supplier
+100 USDT
+Cumulative qualification threshold
+1,000 USDT
+Continued reward rate
+5%
+Become an APIKEY agent/reseller
+
+Run your own dedicated site and set your rates. You support your customers, and APIKEY handles settlements and technical issues.
+
+Once you earn 10,000 USDT from supplying resources on the APIKEY main site, you can apply there to open your site automatically.
+
+View all 13 agent/reseller FAQs
+Ready to sell your API credits?
+
+Review supported platforms and current acquisition rates, then open the APIKEY portal to sell your API credits.
+
+Sell API Credits
+
+Questions before joining? Contact supplier support on Telegram: 
+@apikey_official
+
+For recent updates, follow us on our X page
+
+For the latest announcements, subscribe to our Telegram channel
+
+Frequently asked Questions
+
+Key answers about eligibility, rates, usage, and getting paid.
+
+Our system automatically identifies high-tier keys and prioritizes traffic for them.
+
+Which platforms does APIKEY support?
+
+The platforms and current acquisition rates explorer shows the channels currently available for selling API credits. Availability and rates may change as requirements evolve.
+
+Who can become a supplier?
+How does APIKEY help keep API keys stable over the long term?
+How can I increase traffic to my API keys?
+How do I delete an API key?
+How are earnings calculated?
+How do price changes work?
+How and when are settlements paid?
+Can APIKEY change the referral reward rules?
+Who can apply to become an agent/reseller?
+How do I apply? Do I still need to send the team my username, email address and subdomain?
+View all 13 agent/reseller FAQs
+How can I contact APIKEY support?
+View all FAQs
+
+Monetize your API resources through us.
+
+Rates
+How it works
+Earnings
+FAQ
+Contact
+
+Supplier support on Telegram
+
+@apikey_official
+© 2026 APIKEY · API Resource Supply Platform

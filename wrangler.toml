@@ -1,0 +1,8 @@
+name = "apiflow"
+compatibility_date = "2026-12-15"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "apiflow"
+database_id = "1fbfa114-4c3c-4166-b042-5c140ab42c52"

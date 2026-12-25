@@ -1,0 +1,132 @@
+{
+  "claude-anthropic": {
+    "category": "direct",
+    "icon": "/platforms/claude.svg",
+    "provider": "Anthropic (Claude API)"
+  },
+  "claude-aws-bedrock": {
+    "category": "cloud",
+    "icon": "/platforms/aws-color.svg",
+    "provider": "AWS Bedrock (Claude)"
+  },
+  "gpt-aws-bedrock": {
+    "category": "cloud",
+    "icon": "/platforms/aws-color.svg",
+    "provider": "AWS Bedrock (GPT)"
+  },
+  "claude-azure": {
+    "category": "cloud",
+    "icon": "/platforms/azure.svg",
+    "provider": "Azure AI (Claude)"
+  },
+  "claude-google-vertex": {
+    "category": "cloud",
+    "icon": "/platforms/vertexai.svg",
+    "provider": "Google Vertex AI (Claude)"
+  },
+  "claude-max-plan": {
+    "category": "direct",
+    "icon": "/platforms/claude.svg",
+    "provider": "Anthropic (Claude Max)"
+  },
+  "claude-nousresearch": {
+    "category": "partner",
+    "icon": "/platforms/nous.svg",
+    "provider": "Nous Research (Claude)"
+  },
+  "claude-opencode": {
+    "category": "partner",
+    "icon": "/platforms/opencode.svg",
+    "provider": "OpenCode (Claude)"
+  },
+  "claude-openrouter": {
+    "category": "partner",
+    "icon": "/platforms/openrouter.svg",
+    "provider": "OpenRouter (Claude)"
+  },
+  "claude-poe": {
+    "category": "partner",
+    "icon": "/platforms/poe.svg",
+    "provider": "Poe (Claude)"
+  },
+  "claude-tokenrouter": {
+    "category": "partner",
+    "icon": "/platforms/tokenrouter.png",
+    "provider": "TokenRouter (Claude)"
+  },
+  "gemini-google-aistudio": {
+    "category": "direct",
+    "icon": "/platforms/google-ai-studio.png",
+    "provider": "Google AI Studio (Gemini)"
+  },
+  "gemini-google-vertex": {
+    "category": "cloud",
+    "icon": "/platforms/vertexai.svg",
+    "provider": "Google Vertex AI (Gemini)"
+  },
+  "glm-azure": {
+    "category": "cloud",
+    "icon": "/platforms/azure.svg",
+    "provider": "Azure AI (GLM)"
+  },
+  "gpt-azure": {
+    "category": "cloud",
+    "icon": "/platforms/azure.svg",
+    "provider": "Azure OpenAI (GPT)"
+  },
+  "gpt-openai": {
+    "category": "direct",
+    "icon": "/platforms/openai.svg",
+    "provider": "OpenAI API (GPT)"
+  },
+  "grok-xai": {
+    "category": "direct",
+    "icon": "/platforms/xai.svg",
+    "provider": "xAI API (Grok)"
+  },
+  "kimi-azure": {
+    "category": "cloud",
+    "icon": "/platforms/azure.svg",
+    "provider": "Azure AI (Kimi)"
+  },
+  "kimi-fireworks": {
+    "category": "partner",
+    "icon": "/platforms/fireworks.svg",
+    "provider": "Fireworks AI (Kimi)"
+  },
+  "kimi-openrouter": {
+    "category": "partner",
+    "icon": "/platforms/openrouter.svg",
+    "provider": "OpenRouter (Kimi)"
+  },
+  "claude-vercel": {
+    "category": "api",
+    "icon": null,
+    "provider": "Vercel (Claude)"
+  },
+  "gemini-openrouter": {
+    "category": "api",
+    "icon": null,
+    "provider": "OpenRouter (Gemini)"
+  },
+  "gemini-ultra-plan": {
+    "category": "api",
+    "icon": null,
+    "provider": "Gemini Ultra Plan"
+  },
+  "gemini-vercel": {
+    "category": "api",
+    "icon": null,
+    "provider": "Vercel (Gemini)"
+  },
+  "gpt-openrouter": {
+    "category": "api",
+    "icon": null,
+    "provider": "OpenRouter (GPT)"
+  },
+  "gpt-vercel": {
+    "category": "api",
+    "icon": null,
+    "provider": "Vercel (GPT)"
+  }
+}
