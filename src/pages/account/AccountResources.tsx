@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
   ArrowUpRight,
   Pencil,
   PauseCircle,
   PlayCircle,
+  MoreHorizontal,
   Plus,
   ShieldCheck,
   Trash2,
@@ -29,6 +29,52 @@ import { Modal } from '../../components/Modal';
 import { PlatformIcon } from '../../components/PlatformIcon';
 import { useToast } from '../../components/Toast';
 
+
+function RowActionsMenu({
+  label,
+  children,
+}: {
+  label: string;
+  children: (close: () => void) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div className="row-actions-menu" ref={ref}>
+      <button
+        type="button"
+        className="row-actions-trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <MoreHorizontal size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="row-actions-pop" role="menu">
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface EditState {
   id: string;
   quotes: { label: string; amount: string; unit: string }[];
@@ -41,9 +87,18 @@ export function AccountResources() {
   const [edit, setEdit] = useState<EditState | null>(null);
   const [editError, setEditError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Resource | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | ResourceStatus>('all');
 
   if (!currentUser) return null;
   const resources = getUserResources(state, currentUser.id);
+  const visibleResources = resources.filter((resource) => statusFilter === 'all' || resource.status === statusFilter);
+  const statusFilters: { key: 'all' | ResourceStatus; label: string }[] = [
+    { key: 'all', label: '全部' },
+    { key: 'collecting', label: STATUS_LABEL.collecting },
+    { key: 'open', label: STATUS_LABEL.open },
+    { key: 'review', label: STATUS_LABEL.review },
+    { key: 'paused', label: STATUS_LABEL.paused },
+  ];
   const editingResource = edit ? resources.find((r) => r.id === edit.id) ?? null : null;
 
   const openEdit = (resource: Resource) => {
@@ -160,104 +215,157 @@ export function AccountResources() {
           <p>选择号台或 API 额度渠道，填写报价与规则，提交凭证后即可开始匹配需求。</p>
         </div>
       ) : (
-        <div className="owned-resource-list">
-          {resources.map((resource) => {
-            const isApi = resource.kind === 'api';
-            const quoteText = isApi
-              ? `${formatRate(resource.referenceRate ?? resource.quotes[0]?.amount ?? resource.sortPrice)} USDT / $1 用量`
-              : resource.quotes
-                  .map((q) => `${q.label} ${formatPrice(resource.kind, q.amount)}${q.unit}`)
-                  .join(' / ');
-            return (
-              <article className="owned-resource-card" key={resource.id}>
-                <header className="owned-head">
-                  <div className="owned-identity">
-                    <span className="owned-icon">
-                      <PlatformIcon src={resource.icon} alt={resource.channel} size={28} />
-                    </span>
-                    <div>
-                      <div className="owned-title-row">
-                        <h3>{resource.name}</h3>
+        <div className="account-table-card">
+          <div className="account-table-toolbar">
+            <div className="filter-chips" role="group" aria-label="按状态筛选资源">
+              {statusFilters.map((item) => {
+                const count =
+                  item.key === 'all'
+                    ? resources.length
+                    : resources.filter((resource) => resource.status === item.key).length;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={cn('chip-button', statusFilter === item.key && 'is-active')}
+                    onClick={() => setStatusFilter(item.key)}
+                  >
+                    {item.label} {count}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="account-table-count">
+              显示 <strong>{visibleResources.length}</strong> / {resources.length} 个资源
+            </span>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table account-compact-table">
+              <thead>
+                <tr>
+                  <th scope="col">资源</th>
+                  <th scope="col">类型 / 渠道</th>
+                  <th scope="col">当前报价</th>
+                  <th scope="col">状态</th>
+                  <th scope="col">更新时间</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleResources.map((resource) => {
+                  const isApi = resource.kind === 'api';
+                  const quoteText = isApi
+                    ? `${formatRate(resource.referenceRate ?? resource.quotes[0]?.amount ?? resource.sortPrice)} USDT / $1 用量`
+                    : resource.quotes
+                        .map((q) => `${q.label} ${formatPrice(resource.kind, q.amount)}${q.unit}`)
+                        .join(' / ');
+                  return (
+                    <tr key={resource.id}>
+                      <td>
+                        <div className="account-table-identity">
+                          <span className="owned-icon">
+                            <PlatformIcon src={resource.icon} alt={resource.channel} size={24} />
+                          </span>
+                          <div>
+                            <strong>{resource.name}</strong>
+                            <span>{resource.subtitle}</span>
+                            {resource.description && <span className="account-table-desc">{resource.description}</span>}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span>{isApi ? 'API 额度' : '跑付号台'}</span>
+                        <span className="account-table-sub">{resource.channel}</span>
+                      </td>
+                      <td className="account-table-quote">{quoteText}</td>
+                      <td>
                         <span className={cn('status-badge', `status-badge--${STATUS_TONE[resource.status]}`)}>
                           <span className="status-dot" aria-hidden="true" />
                           {STATUS_LABEL[resource.status]}
                         </span>
+                      </td>
+                      <td>
+                        <span className="table-date">{resource.updatedLabel}</span>
+                      </td>
+                      <td>
+                        <RowActionsMenu label={`${resource.name} 的操作`}>
+                          {(close) => (
+                            <>
+                              <Link
+                                to={`/resources/${resource.id}`}
+                                role="menuitem"
+                                className="row-actions-item"
+                                onClick={close}
+                              >
+                                <ArrowUpRight size={14} aria-hidden="true" />
+                                查看详情
+                              </Link>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className="row-actions-item"
+                                onClick={() => {
+                                  close();
+                                  openEdit(resource);
+                                }}
+                              >
+                                <Pencil size={14} aria-hidden="true" />
+                                编辑报价
+                              </button>
+                              {resource.status !== 'review' && (
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="row-actions-item"
+                                  onClick={() => {
+                                    close();
+                                    toggleStatus(resource);
+                                  }}
+                                >
+                                  {resource.status === 'paused' ? (
+                                    <>
+                                      <PlayCircle size={14} aria-hidden="true" />
+                                      恢复展示
+                                    </>
+                                  ) : (
+                                    <>
+                                      <PauseCircle size={14} aria-hidden="true" />
+                                      暂停展示
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                role="menuitem"
+                                className="row-actions-item row-actions-item--danger"
+                                onClick={() => {
+                                  close();
+                                  setDeleteTarget(resource);
+                                }}
+                              >
+                                <Trash2 size={14} aria-hidden="true" />
+                                删除
+                              </button>
+                            </>
+                          )}
+                        </RowActionsMenu>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {visibleResources.length === 0 && (
+                  <tr>
+                    <td colSpan={6}>
+                      <div className="table-empty">
+                        <p>当前筛选条件下没有资源。</p>
                       </div>
-                      <p>
-                        {isApi ? 'API 额度' : '跑付号台'} · {resource.channel} · {resource.subtitle}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="owned-head-price">
-                    <span>当前报价</span>
-                    <strong>{quoteText}</strong>
-                  </div>
-                </header>
-
-                <p className="owned-desc">{resource.description}</p>
-
-                <div className="owned-meta-row">
-                  <div className="chip-row">
-                    <span className="chip chip--subtle">{resource.channel}</span>
-                    {resource.models.slice(0, 2).map((model) => (
-                      <span className="chip chip--subtle" key={model}>
-                        {model}
-                      </span>
-                    ))}
-                    {resource.credentialFingerprint && (
-                      <span className="chip chip--verified">
-                        <ShieldCheck size={12} aria-hidden="true" />
-                        凭证已校验
-                      </span>
-                    )}
-                  </div>
-                  <span className="owned-updated">更新于 {resource.updatedLabel}</span>
-                </div>
-
-                <footer className="owned-actions">
-                  <Link to={`/resources/${resource.id}`} className="btn btn-ghost btn-small">
-                    查看详情
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </Link>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-small"
-                    onClick={() => openEdit(resource)}
-                  >
-                    <Pencil size={14} aria-hidden="true" />
-                    编辑报价
-                  </button>
-                  {resource.status !== 'review' && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-small"
-                      onClick={() => toggleStatus(resource)}
-                    >
-                      {resource.status === 'paused' ? (
-                        <>
-                          <PlayCircle size={14} aria-hidden="true" />
-                          恢复展示
-                        </>
-                      ) : (
-                        <>
-                          <PauseCircle size={14} aria-hidden="true" />
-                          暂停展示
-                        </>
-                      )}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-small owned-delete"
-                    onClick={() => setDeleteTarget(resource)}
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                    删除
-                  </button>
-                </footer>
-              </article>
-            );
-          })}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

@@ -21,9 +21,11 @@ import {
 } from 'lucide-react';
 import {
   AGENT_STATUS_LABEL,
+  DEMANDER_CLIENT_TYPES,
   ROLE_PERMISSIONS,
   USER_ROLE_DESCRIPTION,
   USER_ROLE_LABEL,
+  type DemanderClientType,
   type UserRole,
 } from '../../lib/types';
 import { copyText, formatDate, formatShortDate, isTrc20 } from '../../lib/format';
@@ -32,6 +34,15 @@ import { useApp } from '../../lib/store';
 import { Modal } from '../../components/Modal';
 import { useToast } from '../../components/Toast';
 import { cn } from '../../lib/format';
+
+type SettingsSection = 'profile' | 'roles' | 'security' | 'records';
+
+const SETTINGS_SECTIONS: { key: SettingsSection; label: string }[] = [
+  { key: 'profile', label: '资料与绑定' },
+  { key: 'roles', label: '身份与权限' },
+  { key: 'security', label: '安全' },
+  { key: 'records', label: '记录与账户' },
+];
 
 const ROLE_ICON: Record<UserRole, typeof Package> = {
   supplier: Package,
@@ -60,6 +71,7 @@ export function AccountSettings() {
     phone: currentUser?.phone ?? '',
     telegram: currentUser?.telegram ?? '',
     wallet: currentUser?.wallet ?? '',
+    demanderClientType: (currentUser?.demanderClientType ?? '') as DemanderClientType | '',
   });
   const [profileError, setProfileError] = useState('');
   const [passwordForm, setPasswordForm] = useState({
@@ -69,6 +81,7 @@ export function AccountSettings() {
   });
   const [passwordError, setPasswordError] = useState('');
   const [resetOpen, setResetOpen] = useState(false);
+  const [section, setSection] = useState<SettingsSection>('profile');
 
   if (!currentUser) return null;
   const agentStatus = currentUser.agentStatus ?? 'none';
@@ -102,7 +115,10 @@ export function AccountSettings() {
   const saveProfile = (event: FormEvent) => {
     event.preventDefault();
     setProfileError('');
-    const result = updateProfile(profile);
+    const result = updateProfile({
+      ...profile,
+      demanderClientType: isDemander ? profile.demanderClientType : undefined,
+    });
     if (!result.ok) {
       setProfileError(result.error ?? '保存失败，请稍后重试。');
       return;
@@ -173,6 +189,25 @@ export function AccountSettings() {
         </div>
       )}
 
+      <div className="settings-section-tabs" role="tablist" aria-label="账户设置分区">
+        {SETTINGS_SECTIONS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            id={`settings-tab-${item.key}`}
+            aria-selected={section === item.key}
+            aria-controls={`settings-pane-${item.key}`}
+            className={cn('settings-section-tab', section === item.key && 'is-active')}
+            onClick={() => setSection(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {section === 'profile' && (
+      <div className="settings-pane" id="settings-pane-profile" role="tabpanel" aria-labelledby="settings-tab-profile">
       <section className="panel-card settings-profile-card">
         <div className="panel-card-head">
           <span className="panel-step-label">PROFILE</span>
@@ -227,6 +262,37 @@ export function AccountSettings() {
               </span>
             </label>
           </div>
+
+          {isDemander && (
+            <label className="field">
+              <span className="field-label">
+                客户类型
+                <span className="field-hint">需求方自选，便于了解对接场景</span>
+              </span>
+              <select
+                className="input"
+                value={profile.demanderClientType}
+                onChange={(event) =>
+                  setProfile({
+                    ...profile,
+                    demanderClientType: event.target.value as DemanderClientType | '',
+                  })
+                }
+              >
+                <option value="">未选择</option>
+                {DEMANDER_CLIENT_TYPES.map((item) => (
+                  <option value={item.key} key={item.key}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              <span className="field-hint">
+                {profile.demanderClientType
+                  ? DEMANDER_CLIENT_TYPES.find((item) => item.key === profile.demanderClientType)?.hint
+                  : '可选：IP厂商、中转站、台主、大厂直营、私台、散户。'}
+              </span>
+            </label>
+          )}
 
           <label className="field">
             <span className="field-label">
@@ -284,6 +350,11 @@ export function AccountSettings() {
           </div>
         </form>
       </section>
+      </div>
+      )}
+
+      {section === 'roles' && (
+      <div className="settings-pane" id="settings-pane-roles" role="tabpanel" aria-labelledby="settings-tab-roles">
       <section className="panel-card settings-roles-card">
         <div className="panel-card-head">
           <span className="panel-step-label">ROLES &amp; PERMISSIONS</span>
@@ -346,56 +417,11 @@ export function AccountSettings() {
           当前身份：{currentUser.roles.map((role) => USER_ROLE_LABEL[role]).join(' · ')}。移除供给方身份前需先处理其名下资源与提现申请。
         </p>
       </section>
-      <section className="panel-card account-meta-card">
-        <div className="panel-card-head">
-          <span className="panel-step-label">ACCOUNT</span>
-          <h2>账户信息</h2>
-        </div>
-        <dl className="account-meta-list">
-          <div>
-            <dt>账户角色</dt>
-            <dd>
-              <span className="mini-tag">供给方</span>
-              <span className="mini-tag">需求方</span>
-            </dd>
-          </div>
-          <div>
-            <dt>我的邀请码</dt>
-            <dd>
-              <code>{currentUser.inviteCode}</code>
-              <button type="button" className="text-link" onClick={copyInvite}>
-                <Copy size={13} aria-hidden="true" />
-                复制
-              </button>
-            </dd>
-          </div>
-          <div>
-            <dt>注册时间</dt>
-            <dd>{formatShortDate(currentUser.createdAt)}</dd>
-          </div>
-          <div>
-            <dt>代理 / Reseller</dt>
-            <dd>
-              <span className="status-badge status-badge--muted">
-                {AGENT_STATUS_LABEL[agentStatus]}
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt>钱包状态</dt>
-            <dd>
-              {currentUser.wallet ? (
-                <span className="status-badge status-badge--success">
-                  <ShieldCheck size={13} aria-hidden="true" />
-                  已绑定
-                </span>
-              ) : (
-                <span className="status-badge status-badge--warning">未绑定</span>
-              )}
-            </dd>
-          </div>
-        </dl>
-      </section>
+      </div>
+      )}
+
+      {section === 'security' && (
+      <div className="settings-pane" id="settings-pane-security" role="tabpanel" aria-labelledby="settings-tab-security">
       <section className="panel-card password-card">
         <div className="panel-card-head">
           <span className="panel-step-label">SECURITY</span>
@@ -490,6 +516,61 @@ export function AccountSettings() {
           </button>
         </div>
       </section>
+      </div>
+      )}
+
+      {section === 'records' && (
+      <div className="settings-pane" id="settings-pane-records" role="tabpanel" aria-labelledby="settings-tab-records">
+      <section className="panel-card account-meta-card">
+        <div className="panel-card-head">
+          <span className="panel-step-label">ACCOUNT</span>
+          <h2>账户信息</h2>
+        </div>
+        <dl className="account-meta-list">
+          <div>
+            <dt>账户角色</dt>
+            <dd>
+              <span className="mini-tag">供给方</span>
+              <span className="mini-tag">需求方</span>
+            </dd>
+          </div>
+          <div>
+            <dt>我的邀请码</dt>
+            <dd>
+              <code>{currentUser.inviteCode}</code>
+              <button type="button" className="text-link" onClick={copyInvite}>
+                <Copy size={13} aria-hidden="true" />
+                复制
+              </button>
+            </dd>
+          </div>
+          <div>
+            <dt>注册时间</dt>
+            <dd>{formatShortDate(currentUser.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>代理 / Reseller</dt>
+            <dd>
+              <span className="status-badge status-badge--muted">
+                {AGENT_STATUS_LABEL[agentStatus]}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>钱包状态</dt>
+            <dd>
+              {currentUser.wallet ? (
+                <span className="status-badge status-badge--success">
+                  <ShieldCheck size={13} aria-hidden="true" />
+                  已绑定
+                </span>
+              ) : (
+                <span className="status-badge status-badge--warning">未绑定</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
       <section className="panel-card audit-log-card">
         <div className="panel-card-head panel-card-head--row">
           <div>
@@ -551,6 +632,8 @@ export function AccountSettings() {
           当前浏览器共有 {state.users.length} 个演示账户。
         </p>
       </section>
+      </div>
+      )}
 
       <Modal
         open={resetOpen}

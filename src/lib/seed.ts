@@ -378,6 +378,12 @@ export const createSeedState = (): AppState => {
       },
     ],
     favorites: ['station-claude-tmdapi', 'api-claude-anthropic'],
+    userFavorites: {
+      u_demo: ['station-claude-tmdapi', 'api-claude-anthropic'],
+      u_buyer: ['station-claude-tmdapi'],
+    },
+    marketEvents: [],
+    ratingTags: [],
     agentApplications: [
       {
         id: 'agent_seed_1',

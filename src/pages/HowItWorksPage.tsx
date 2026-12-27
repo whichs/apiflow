@@ -146,6 +146,55 @@ export function HowItWorksPage() {
         </div>
       </section>
 
+      
+      <section className="section section--downstream">
+        <div className="container">
+          <div className="section-heading">
+            <p className="section-kicker">商业对接</p>
+            <h2>下游客户如何对接</h2>
+            <p className="section-desc">
+              面向 IP 厂商、中转站、台主、大厂直营、私台与散户的信息对接说明。APIFLOW 提供资源浏览与合作申请，不承诺结算、库存或站外未列明的服务。
+            </p>
+          </div>
+          <div className="downstream-grid">
+            <article className="downstream-card">
+              <strong>IP厂商</strong>
+              <p>在号台市场按渠道与模型筛选资源，确认报价与结算方式后，以需求方身份提交合作申请，并在账户资料中标注客户类型。</p>
+            </article>
+            <article className="downstream-card">
+              <strong>中转站</strong>
+              <p>对照公开资源的模型、套餐与结算方式，发起询价或合作申请；需要持续跟进时，可收藏资源以便接收状态变化通知。</p>
+            </article>
+            <article className="downstream-card">
+              <strong>台主</strong>
+              <p>若自有号台或额度可对外提供，开通供给方身份并上架；若以采购为主，保持需求方身份并按客户类型标注为台主。</p>
+            </article>
+            <article className="downstream-card">
+              <strong>大厂直营</strong>
+              <p>通过合作申请留下对接需求与联系方式，由供给方确认后线下继续沟通授权与履约条件。</p>
+            </article>
+            <article className="downstream-card">
+              <strong>私台</strong>
+              <p>先核对着装信息与状态，再提交合作申请。平台只做信息撮合与申请留痕，不代管账号、不提供调用网关。</p>
+            </article>
+            <article className="downstream-card">
+              <strong>散户</strong>
+              <p>浏览公开资源并发起合作申请即可。可在账户设置中选择「散户」客户类型，便于供给方识别对接场景。</p>
+            </article>
+          </div>
+          <div className="demand-footer-note">
+            <span>
+              <BadgeCheck size={17} aria-hidden="true" />
+              对接入口仍是号台市场与合作申请，不新增菜单。
+            </span>
+            <Link to="/market" className="section-link">
+              去号台市场
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="section section--eligibility">
         <div className="container">
           <div className="eligibility-panel">

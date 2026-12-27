@@ -10,6 +10,7 @@ import {
   Layers3,
   Plus,
   Sparkles,
+  Store,
   TrendingUp,
   Users,
   Wallet,
@@ -27,7 +28,7 @@ import {
   getUserNotifications,
   getUserResources,
 } from '../../lib/selectors';
-import { useApp } from '../../lib/store';
+import { getUserFavoriteIds, useApp } from '../../lib/store';
 import { RiskNotice } from '../../components/RiskNotice';
 
 const requestTone = (status: CooperationRequest['status']) => {
@@ -58,8 +59,23 @@ export function AccountOverview() {
   const isSupplier = currentUser.roles.includes('supplier');
   const isDemander = currentUser.roles.includes('demander');
   const isAdmin = currentUser.roles.includes('admin');
-  const summaryMode: 'supplier' | 'demander' | 'admin' =
-    isSupplier ? 'supplier' : isAdmin ? 'admin' : isDemander ? 'demander' : 'supplier';
+  const isReseller = currentUser.roles.includes('reseller');
+  const summaryMode: 'supplier' | 'demander' | 'admin' | 'reseller' = isSupplier
+    ? 'supplier'
+    : isAdmin
+      ? 'admin'
+      : isDemander
+        ? 'demander'
+        : isReseller
+          ? 'reseller'
+          : 'supplier';
+
+  const resellerApplication = state.agentApplications.find((a) => a.userId === currentUser.id);
+  const resellerSiteSlug =
+    resellerApplication?.siteName ||
+    currentUser.email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '') ||
+    'my-site';
+  const resellerCustomers = state.users.filter((user) => user.referredBy === currentUser.id).length;
 
   const summary = getEarningsSummary(state, currentUser.id);
   const resources = getUserResources(state, currentUser.id);
@@ -76,85 +92,79 @@ export function AccountOverview() {
   const pendingWithdrawals = state.withdrawals.filter((w) => w.status === 'processing').length;
   const pendingAgents = state.agentApplications.filter((a) => a.status === 'pending').length;
 
-  const quickActions = isSupplier
-    ? [
-        {
-          to: '/supplier/list',
-          icon: Plus,
-          title: '上架资源',
-          desc: '号台或 API 额度，三步提交',
-        },
-        {
-          to: '/market',
-          icon: Sparkles,
-          title: '浏览号台市场',
-          desc: '按渠道与报价筛选公开资源',
-        },
-        {
-          to: '/account/referrals',
-          icon: Gift,
-          title: '推荐中心',
-          desc: '复制专属邀请链接，获得分润',
-        },
-        {
-          to: '/rates',
-          icon: TrendingUp,
-          title: '查看 API 费率',
-          desc: '对照参考费率与允许区间',
-        },
-      ]
-    : isAdmin
+  const quickActions = (
+    isSupplier
       ? [
+          {
+            to: '/supplier/list',
+            icon: Plus,
+            title: '上架资源',
+            desc: '号台或 API 额度，三步提交',
+          },
+          {
+            to: '/market',
+            icon: Sparkles,
+            title: '浏览号台市场',
+            desc: '按渠道与报价筛选公开资源',
+          },
           {
             to: '/rates',
             icon: TrendingUp,
             title: '查看 API 费率',
             desc: '对照参考费率与允许区间',
           },
-          {
-            to: '/help',
-            icon: Bell,
-            title: '帮助中心',
-            desc: '查看平台规则与 FAQ',
-          },
-          {
-            to: '/account/settings',
-            icon: Sparkles,
-            title: '账户设置',
-            desc: '管理资料、密码与二次验证',
-          },
         ]
-      : [
-          // 纯需求方概览的「收藏资源」统计卡已链到号台市场，页头也有「浏览市场」，这里不再重复放市场入口
-          ...(summaryMode === 'demander'
-            ? []
-            : [
-                {
-                  to: '/market',
-                  icon: Sparkles,
-                  title: '浏览号台市场',
-                  desc: '按渠道与报价筛选公开资源',
-                },
-              ]),
-          {
-            to: '/account/requests',
-            icon: Handshake,
-            title: '我的合作',
-            desc: '查看询价进度与历史记录',
-          },
-          {
-            to: '/account/settings',
-            icon: Heart,
-            title: '身份与资料',
-            desc: '管理身份、联系方式与钱包',
-          },
-          {
-            to: '/help',
-            icon: Bell,
-            title: '帮助中心',
-            desc: '了解合作流程与风险提示',
-          },
-        ];
+      : isAdmin
+        ? [
+            {
+              to: '/rates',
+              icon: TrendingUp,
+              title: '查看 API 费率',
+              desc: '对照参考费率与允许区间',
+            },
+            {
+              to: '/help',
+              icon: Bell,
+              title: '帮助中心',
+              desc: '查看平台规则与 FAQ',
+            },
+          ]
+        : summaryMode === 'reseller'
+          ? [
+              {
+                to: '/market',
+                icon: Sparkles,
+                title: '浏览号台市场',
+                desc: '按渠道与报价筛选公开资源',
+              },
+              {
+                to: '/help',
+                icon: Bell,
+                title: '帮助中心',
+                desc: '了解合作流程与风险提示',
+              },
+            ]
+          : [
+              {
+                to: '/help',
+                icon: Bell,
+                title: '帮助中心',
+                desc: '了解合作流程与风险提示',
+              },
+            ]
+  ).filter((action) => {
+    const sidebarPaths = new Set<string>([
+      '/account',
+      '/account/notifications',
+      '/account/settings',
+      ...(isSupplier
+        ? ['/account/resources', '/account/requests', '/account/earnings', '/account/referrals']
+        : []),
+      ...(isDemander && !isSupplier ? ['/account/requests'] : []),
+      ...(isReseller ? ['/reseller'] : []),
+    ]);
+    return !sidebarPaths.has(action.to);
+  });
 
   const statCards =
     summaryMode === 'supplier'
@@ -235,6 +245,36 @@ export function AccountOverview() {
               sub: '等待平台审核',
             },
           ]
+        : summaryMode === 'reseller'
+          ? [
+              {
+                to: '/reseller',
+                icon: Store,
+                tone: 'blue',
+                label: '专属站点',
+                value: resellerSiteSlug,
+                unit: '.aiflow.site',
+                sub: '代理工作台中的站点地址',
+              },
+              {
+                to: '/reseller',
+                icon: TrendingUp,
+                tone: 'teal',
+                label: '当前加价',
+                value: String(currentUser.resellerMarkup ?? 0),
+                unit: '%',
+                sub: '仅影响代理站点展示价格',
+              },
+              {
+                to: '/reseller',
+                icon: Users,
+                tone: 'green',
+                label: '已绑定客户',
+                value: String(resellerCustomers),
+                unit: '位',
+                sub: '通过邀请链接注册的客户',
+              },
+            ]
         : [
             {
               to: '/account/requests',
@@ -268,7 +308,7 @@ export function AccountOverview() {
               icon: Heart,
               tone: 'teal',
               label: '收藏资源',
-              value: String(state.favorites.length),
+              value: String(getUserFavoriteIds(state, currentUser.id).length),
               unit: '个',
               sub: '可继续查看或发起合作',
             },
@@ -295,6 +335,11 @@ export function AccountOverview() {
               <strong>{pendingAgents}</strong> 份代理申请。前往管理后台完成审核。
             </p>
           )}
+          {summaryMode === 'reseller' && (
+            <p>
+              在代理工作台查看专属站点、加价比例与已绑定客户。
+            </p>
+          )}
           {summaryMode === 'demander' && (
             <p>
               你有 <strong>{pendingOutgoing}</strong> 条进行中的合作 / 询价，
@@ -303,7 +348,12 @@ export function AccountOverview() {
           )}
         </div>
         <div className="account-welcome-actions">
-          {summaryMode === 'admin' ? null : isDemander ? (
+          {summaryMode === 'admin' ? null : summaryMode === 'reseller' ? (
+            <Link to="/reseller" className="btn btn-primary">
+              <Store size={17} aria-hidden="true" />
+              代理工作台
+            </Link>
+          ) : isDemander ? (
             <Link to="/account/requests" className="btn btn-primary">
               <Handshake size={17} aria-hidden="true" />
               查看合作申请
@@ -353,6 +403,7 @@ export function AccountOverview() {
         })}
       </div>
 
+      {quickActions.length > 0 && (
       <div className="quick-action-grid">
         {quickActions.map(({ to, icon: Icon, title, desc }) => (
           <Link to={to} key={title} className="quick-action-card">
@@ -364,6 +415,7 @@ export function AccountOverview() {
           </Link>
         ))}
       </div>
+      )}
 
       <div className="overview-panels">
         <section className="panel-card overview-panel">

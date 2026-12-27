@@ -535,6 +535,7 @@ export function HomePage() {
         </div>
       </section>
 
+      
       <section className="section section--faq-preview" id="home-faq">
         <div className="container faq-split">
           <div className="faq-intro">

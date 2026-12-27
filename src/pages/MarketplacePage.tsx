@@ -42,8 +42,12 @@ export function MarketplacePage() {
   const [status, setStatus] = useState<'all' | Extract<ResourceStatus, 'collecting' | 'open'>>('all');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
+  const [modelFilter, setModelFilter] = useState('全部');
+  const [packageFilter, setPackageFilter] = useState('全部');
+  const [settleFilter, setSettleFilter] = useState('全部');
   const [sort, setSort] = useState<SortKey>('recommended');
   const [visibleCount, setVisibleCount] = useState(12);
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
 
   const liveResources = useMemo(
     () => state.resources.filter((r) => r.status !== 'review' && r.status !== 'paused'),
@@ -59,12 +63,30 @@ export function MarketplacePage() {
 
   useEffect(() => {
     setVisibleCount(12);
-  }, [type, channel, query, status, priceMin, priceMax, sort]);
+  }, [type, channel, query, status, priceMin, priceMax, modelFilter, packageFilter, settleFilter, sort]);
 
   const channelCounts = useMemo(() => {
     const counts: Record<string, number> = { 全部: liveResources.length };
     for (const r of liveResources) counts[r.channel] = (counts[r.channel] ?? 0) + 1;
     return counts;
+  }, [liveResources]);
+
+  const modelOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of liveResources) for (const m of r.models) if (m.trim()) set.add(m.trim());
+    return ['全部', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'zh'))];
+  }, [liveResources]);
+
+  const packageOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of liveResources) for (const p of r.packages) if (p.trim()) set.add(p.trim());
+    return ['全部', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'zh'))];
+  }, [liveResources]);
+
+  const settleOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of liveResources) if (r.settle?.trim()) set.add(r.settle.trim());
+    return ['全部', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'zh'))];
   }, [liveResources]);
 
   const typeCounts = useMemo(
@@ -84,6 +106,9 @@ export function MarketplacePage() {
       if (type !== 'all' && r.kind !== type) return false;
       if (channel !== '全部' && r.channel !== channel) return false;
       if (status !== 'all' && r.status !== status) return false;
+      if (modelFilter !== '全部' && !r.models.includes(modelFilter)) return false;
+      if (packageFilter !== '全部' && !r.packages.includes(packageFilter)) return false;
+      if (settleFilter !== '全部' && r.settle !== settleFilter) return false;
       if (q) {
         const haystack = [
           r.name,
@@ -110,7 +135,7 @@ export function MarketplacePage() {
       list.sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt));
     }
     return list;
-  }, [liveResources, type, channel, status, query, priceMin, priceMax, sort]);
+  }, [liveResources, type, channel, status, query, priceMin, priceMax, modelFilter, packageFilter, settleFilter, sort]);
 
   const hasFilters =
     type !== 'all' ||
@@ -119,6 +144,9 @@ export function MarketplacePage() {
     query.trim() !== '' ||
     priceMin.trim() !== '' ||
     priceMax.trim() !== '' ||
+    modelFilter !== '全部' ||
+    packageFilter !== '全部' ||
+    settleFilter !== '全部' ||
     sort !== 'recommended';
 
   const resetFilters = () => {
@@ -127,11 +155,20 @@ export function MarketplacePage() {
     setStatus('all');
     setPriceMin('');
     setPriceMax('');
+    setModelFilter('全部');
+    setPackageFilter('全部');
+    setSettleFilter('全部');
     setSort('recommended');
     const params = new URLSearchParams(searchParams);
     params.delete('type');
     setSearchParams(params, { replace: true });
   };
+
+  const secondaryFilterCount =
+    (modelFilter !== '全部' ? 1 : 0) +
+    (packageFilter !== '全部' ? 1 : 0) +
+    (settleFilter !== '全部' ? 1 : 0) +
+    (priceMin.trim() !== '' || priceMax.trim() !== '' ? 1 : 0);
 
   const priceUnit =
     type === 'api'
@@ -149,7 +186,7 @@ export function MarketplacePage() {
             <p className="section-kicker">号台市场</p>
             <h1>找到适合你的 AI 资源</h1>
             <p className="page-hero-lead">
-              按渠道、类型、报价区间与状态筛选公开号台和 API 额度。每张资源卡片都提供真实报价、更新时间与合作入口。
+              按渠道、类型、模型、套餐、结算方式、报价区间与状态筛选公开号台和 API 额度。也可按同类标签对照相近资源。
             </p>
           </div>
           <div className="market-hero-stats">
@@ -274,7 +311,71 @@ export function MarketplacePage() {
                 </div>
               </div>
 
-              <div className="filter-group filter-group--price">
+            <button
+              type="button"
+              className={cn('more-filters-toggle', moreFiltersOpen && 'is-open')}
+              aria-expanded={moreFiltersOpen}
+              aria-controls="market-more-filters"
+              onClick={() => setMoreFiltersOpen((value) => !value)}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span>{moreFiltersOpen ? '收起更多筛选' : '更多筛选'}</span>
+              {secondaryFilterCount > 0 && (
+                <span className="more-filters-count">已选 {secondaryFilterCount}</span>
+              )}
+              <ChevronDown size={16} aria-hidden="true" className="more-filters-chevron" />
+            </button>
+
+            <div
+              id="market-more-filters"
+              className={cn('filter-secondary', moreFiltersOpen && 'is-open')}
+            >
+            <div className="filter-group">
+              <span className="filter-label">模型</span>
+              <select
+                className="input input--compact"
+                value={modelFilter}
+                onChange={(event) => setModelFilter(event.target.value)}
+                aria-label="按模型筛选"
+              >
+                {modelOptions.map((item) => (
+                  <option value={item} key={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-group">
+              <span className="filter-label">套餐</span>
+              <select
+                className="input input--compact"
+                value={packageFilter}
+                onChange={(event) => setPackageFilter(event.target.value)}
+                aria-label="按套餐筛选"
+              >
+                {packageOptions.map((item) => (
+                  <option value={item} key={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-group">
+              <span className="filter-label">结算方式</span>
+              <select
+                className="input input--compact"
+                value={settleFilter}
+                onChange={(event) => setSettleFilter(event.target.value)}
+                aria-label="按结算方式筛选"
+              >
+                {settleOptions.map((item) => (
+                  <option value={item} key={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-group filter-group--price">
                 <span className="filter-label">
                   报价区间 <small>{priceUnit}</small>
                 </span>
@@ -303,6 +404,7 @@ export function MarketplacePage() {
                 </div>
               </div>
 
+            </div>
               {hasFilters && (
                 <button type="button" className="btn btn-ghost btn-small reset-btn" onClick={resetFilters}>
                   <RotateCcw size={14} aria-hidden="true" />

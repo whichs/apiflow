@@ -125,6 +125,29 @@ export function HelpPage() {
         </div>
       </section>
 
+      <section className="section section--alliance-link">
+        <div className="container">
+          <a
+            className="alliance-banner"
+            href="https://tokenbank.aogroupai.com/alliance"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className="alliance-banner-icon" aria-hidden="true">
+              <ShieldAlert size={22} />
+            </span>
+            <span>
+              <strong>黑平台曝光 / Token 销售反诈联盟</strong>
+              <small>
+                跳转到 TokenBank 已公开的反诈联盟名单与上报入口。APIFLOW 不另建名单。
+              </small>
+            </span>
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+
+
       <section className="section faq-library">
         <div className="container">
           <div className="faq-tools">

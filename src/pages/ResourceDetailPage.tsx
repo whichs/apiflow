@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   CalendarClock,
   Check,
+  CircleDollarSign,
   Clock3,
   Copy,
   ExternalLink,
@@ -27,11 +28,13 @@ import { SOURCE_LINKS } from '../data/content';
 import {
   cn,
   copyText,
+  formatMoney,
   formatPrice,
   formatRate,
   resourceCopyText,
+  timeAgo,
 } from '../lib/format';
-import { useApp } from '../lib/store';
+import { getUserFavoriteIds, useApp } from '../lib/store';
 import { Modal } from '../components/Modal';
 import { PlatformIcon } from '../components/PlatformIcon';
 import { ResourceCard } from '../components/ResourceCard';
@@ -87,7 +90,7 @@ export function ResourceDetailPage() {
   const [errors, setErrors] = useState<Partial<Record<keyof InquiryForm, string>>>({});
   const [submitError, setSubmitError] = useState('');
 
-  const favorite = !!resource && state.favorites.includes(resource.id);
+  const favorite = !!resource && getUserFavoriteIds(state, currentUser?.id).includes(resource.id);
   const isOwner = !!resource && !!currentUser && resource.ownerId === currentUser.id;
   const unavailable = !!resource && (resource.status === 'review' || resource.status === 'paused');
 
@@ -126,21 +129,65 @@ export function ResourceDetailPage() {
 
   const related = useMemo(() => {
     if (!resource) return [];
+    const tagSet = new Set(resource.ratingTagIds ?? []);
+    const modelSet = new Set(resource.models);
+    const packageSet = new Set(resource.packages);
     return state.resources
       .filter(
         (r) =>
           r.id !== resource.id &&
           r.status !== 'review' &&
           r.status !== 'paused' &&
-          (r.kind === resource.kind || r.channel === resource.channel),
+          (r.kind === resource.kind ||
+            r.channel === resource.channel ||
+            r.models.some((m) => modelSet.has(m)) ||
+            r.packages.some((p) => packageSet.has(p)) ||
+            (r.ratingTagIds ?? []).some((id) => tagSet.has(id))),
       )
       .sort((a, b) => {
         const score = (r: Resource) =>
-          (r.kind === resource.kind ? 2 : 0) + (r.channel === resource.channel ? 2 : 0);
+          (r.kind === resource.kind ? 2 : 0) +
+          (r.channel === resource.channel ? 2 : 0) +
+          (r.settle === resource.settle ? 1 : 0) +
+          r.models.filter((m) => modelSet.has(m)).length +
+          r.packages.filter((p) => packageSet.has(p)).length +
+          (r.ratingTagIds ?? []).filter((id) => tagSet.has(id)).length * 2;
         return score(b) - score(a);
       })
       .slice(0, 3);
   }, [state.resources, resource]);
+
+  const marketEvents = useMemo(() => {
+    if (!resource) return [];
+    return (state.marketEvents ?? [])
+      .filter((event) => event.resourceId === resource.id)
+      .slice(0, 12);
+  }, [state.marketEvents, resource]);
+
+  const ratingTags = useMemo(() => {
+    if (!resource) return [];
+    const ids = new Set(resource.ratingTagIds ?? []);
+    return (state.ratingTags ?? []).filter((tag) => ids.has(tag.id));
+  }, [state.ratingTags, resource]);
+
+  const [calcUsage, setCalcUsage] = useState('10000');
+  const channelApiRate = useMemo(() => {
+    if (!resource || resource.kind !== 'station') return null;
+    const apis = state.resources.filter(
+      (r) =>
+        r.kind === 'api' &&
+        r.channel === resource.channel &&
+        r.status !== 'review' &&
+        r.status !== 'paused',
+    );
+    return apis[0] ?? null;
+  }, [state.resources, resource]);
+  const calcRate =
+    channelApiRate?.referenceRate ??
+    channelApiRate?.sortPrice ??
+    null;
+  const calcUsageNumber = Math.max(0, Number(calcUsage) || 0);
+  const calcEarnings = calcRate == null ? 0 : calcUsageNumber * calcRate;
 
   if (!resource) {
     return (
@@ -431,6 +478,103 @@ export function ResourceDetailPage() {
                 </div>
               </article>
 
+
+              <div className="detail-extra-stack">
+                  {ratingTags.length > 0 && (
+                    <article className="panel-card detail-rating-card">
+                      <div className="panel-card-head">
+                        <p className="panel-eyebrow">评级标签</p>
+                        <h2>平台标注</h2>
+                        <p>由管理员维护含义，不自动打分。</p>
+                      </div>
+                      <div className="rating-tag-list">
+                        {ratingTags.map((tag) => (
+                          <div className="rating-tag-item" key={tag.id}>
+                            <strong>{tag.label}</strong>
+                            <span>{tag.meaning}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </article>
+                  )}
+
+                  <article className="panel-card detail-market-card">
+                    <div className="panel-card-head">
+                      <p className="panel-eyebrow">市场动态</p>
+                      <h2>报价与状态变化</h2>
+                      <p>只记录本功能上线之后的变更，不回溯历史。</p>
+                    </div>
+                    {marketEvents.length === 0 ? (
+                      <p className="detail-empty-note">暂无动态。资源报价或状态更新后会显示在这里。</p>
+                    ) : (
+                      <ul className="market-event-list">
+                        {marketEvents.map((event) => (
+                          <li key={event.id}>
+                            <div>
+                              <strong>{event.summary}</strong>
+                              {(event.fromLabel || event.toLabel) && (
+                                <span>
+                                  {event.fromLabel || '—'} → {event.toLabel || '—'}
+                                </span>
+                              )}
+                            </div>
+                            <small>{timeAgo(event.createdAt)}</small>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+
+                  {!isApi && calcRate != null && (
+                    <article className="panel-card detail-calc-card" id="station-rate-calculator">
+                      <div className="panel-card-head">
+                        <p className="section-kicker">收益试算</p>
+                        <h2>按同渠道 API 参考费率估算</h2>
+                        <p>
+                          沿用 API 费率页计算方式：供应商收益 = 有效用量 × 参考费率。号台本身按合作约定结算，此处仅作同渠道费率参考。
+                        </p>
+                      </div>
+                      <div className="calculator-fields">
+                        <label className="field">
+                          <span className="field-label">渠道参考</span>
+                          <input
+                            className="input"
+                            value={`${resource.channel} · ${channelApiRate?.name ?? 'API 参考'}`}
+                            readOnly
+                          />
+                        </label>
+                        <label className="field">
+                          <span className="field-label">预计有效用量（USD）</span>
+                          <input
+                            className="input"
+                            inputMode="decimal"
+                            value={calcUsage}
+                            onChange={(event) => setCalcUsage(event.target.value)}
+                          />
+                        </label>
+                      </div>
+                      <p className="calculator-note">
+                        <CircleDollarSign size={16} aria-hidden="true" />
+                        当前渠道参考费率 {formatRate(calcRate)} USDT / $1 用量；估算结果不代表最终收益。
+                      </p>
+                      <div className="calculator-result">
+                        <span className="calculator-result-label">估算收益</span>
+                        <strong>{formatMoney(calcEarnings)}</strong>
+                        <span className="calculator-result-unit">USDT</span>
+                        <div className="calculator-result-line">
+                          <span>{formatMoney(calcUsageNumber)} USD 用量</span>
+                          <span>×</span>
+                          <span>{formatRate(calcRate)} USDT</span>
+                        </div>
+                      </div>
+                      <Link to="/rates#rate-calculator" className="section-link">
+                        打开完整 API 费率试算
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </Link>
+                    </article>
+                  )}
+                </div>
+
               <RiskNotice />
             </div>
 
@@ -550,7 +694,8 @@ export function ResourceDetailPage() {
             <div className="section-heading section-heading--row">
               <div>
                 <p className="section-kicker">继续浏览</p>
-                <h2>相关资源推荐</h2>
+                <h2>优质台匹配</h2>
+                <p className="section-desc">按渠道、模型、套餐、结算方式与评级标签相近的公开资源，仅供对照，不自动分配。</p>
               </div>
               <Link to="/market" className="section-link">
                 查看全部资源

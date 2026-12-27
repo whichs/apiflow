@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Bell,
   ChevronRight,
-  LayoutGrid,
   LogIn,
   Mail,
   MessageCircle,
@@ -249,6 +248,9 @@ function Footer() {
           <Link to="/rates">公开 API 费率</Link>
           <Link to="/how-it-works">合作流程</Link>
           <Link to="/help">帮助中心</Link>
+          <a href="https://tokenbank.aogroupai.com/alliance" target="_blank" rel="noreferrer">
+            黑平台曝光
+          </a>
           <Link to="/reseller">代理计划</Link>
         </div>
 
@@ -259,6 +261,19 @@ function Footer() {
           <Link to="/account/earnings">收益与提现</Link>
           <Link to="/account/referrals">推荐中心</Link>
           <Link to="/account/settings">账户设置</Link>
+        </div>
+
+        <div className="footer-col">
+          <h3>友情链接</h3>
+          <a href="https://tokenbank.aogroupai.com/alliance" target="_blank" rel="noreferrer">
+            黑平台曝光
+          </a>
+          <a href="https://ippure.com" target="_blank" rel="noreferrer">
+            IP纯净度检查
+          </a>
+          <a href="https://ip.net.coffee/claude/" target="_blank" rel="noreferrer">
+            Claude IP 检测
+          </a>
         </div>
 
         <div className="footer-col footer-contact">
@@ -280,10 +295,6 @@ function Footer() {
       </div>
       <div className="container footer-bottom">
         <span>© 2026 APIFLOW · 统一 AI 资源交易前台</span>
-        <span className="footer-build">
-          <LayoutGrid size={14} aria-hidden="true" />
-          Built with React + Vite
-        </span>
       </div>
     </footer>
   );

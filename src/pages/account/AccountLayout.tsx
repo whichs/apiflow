@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Bell,
@@ -17,8 +17,19 @@ import { getEarningsSummary, getUnreadCount } from '../../lib/selectors';
 import { useApp } from '../../lib/store';
 import { USER_ROLE_LABEL } from '../../lib/types';
 
+const PAGE_TITLES: Record<string, string> = {
+  '/account': '概览',
+  '/account/resources': '我的资源',
+  '/account/requests': '合作申请',
+  '/account/earnings': '收益结算',
+  '/account/referrals': '推荐中心',
+  '/account/notifications': '通知',
+  '/account/settings': '账户设置',
+};
+
 export function AccountLayout() {
   const { currentUser, state } = useApp();
+  const location = useLocation();
   if (!currentUser) return null;
   const unread = getUnreadCount(state, currentUser.id);
   const summary = getEarningsSummary(state, currentUser.id);
@@ -27,11 +38,7 @@ export function AccountLayout() {
   const isReseller = currentUser.roles.includes('reseller');
   const isAdmin = currentUser.roles.includes('admin');
   const roleSummary = currentUser.roles.map((role) => USER_ROLE_LABEL[role]).join(' · ');
-  const workspaceDesc = isSupplier
-    ? '在一个工作台管理资源、合作申请、收益结算、推荐奖励与账户设置。'
-    : isAdmin
-      ? '在一个工作台查看平台运营概况、通知与账户安全设置。'
-      : '在一个工作台管理合作申请、收藏资源与账户设置。';
+  const pageTitle = PAGE_TITLES[location.pathname.replace(/\/+$/, '') || '/account'] ?? '个人中心';
 
   const NAV_ITEMS: {
     to: string;
@@ -59,18 +66,18 @@ export function AccountLayout() {
   return (
     <section className="account-page">
       <div className="container">
-        <nav className="breadcrumbs" aria-label="面包屑">
-          <Link to="/">首页</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">个人中心</span>
-        </nav>
-
-        <div className="account-page-head">
-          <div>
-            <p className="section-kicker">{roleSummary} 工作台</p>
-            <h1>个人中心</h1>
-            <p>{workspaceDesc}</p>
-          </div>
+        <div className="account-compact-head">
+          <nav className="breadcrumbs" aria-label="面包屑">
+            <Link to="/">首页</Link>
+            <span aria-hidden="true">/</span>
+            {pageTitle === '概览' ? (
+              <span>个人中心</span>
+            ) : (
+              <Link to="/account">个人中心</Link>
+            )}
+            <span aria-hidden="true">/</span>
+          </nav>
+          <h1 aria-current="page">{pageTitle}</h1>
         </div>
 
         <div className="account-grid">
@@ -111,19 +118,39 @@ export function AccountLayout() {
             </div>
 
             <nav className="account-nav" aria-label="个人中心导航">
-              {NAV_ITEMS.map(({ to, label, icon: Icon, badge, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) => cn('account-nav-link', isActive && 'is-active')}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                  <span>{label}</span>
-                  {typeof badge === 'number' && badge > 0 && (
-                    <span className="account-nav-badge">{badge > 9 ? '9+' : badge}</span>
-                  )}
-                </NavLink>
+              {(
+                [
+                  {
+                    label: '工作台',
+                    items: NAV_ITEMS.filter(
+                      (item) => item.to !== '/account/notifications' && item.to !== '/account/settings',
+                    ),
+                  },
+                  {
+                    label: '账户',
+                    items: NAV_ITEMS.filter(
+                      (item) => item.to === '/account/notifications' || item.to === '/account/settings',
+                    ),
+                  },
+                ] as { label: string; items: typeof NAV_ITEMS }[]
+              ).map((group) => (
+                <div className="account-nav-group" key={group.label}>
+                  <span className="account-nav-group-label">{group.label}</span>
+                  {group.items.map(({ to, label, icon: Icon, badge, end }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={end}
+                      className={({ isActive }) => cn('account-nav-link', isActive && 'is-active')}
+                    >
+                      <Icon size={18} aria-hidden="true" />
+                      <span>{label}</span>
+                      {typeof badge === 'number' && badge > 0 && (
+                        <span className="account-nav-badge">{badge > 9 ? '9+' : badge}</span>
+                      )}
+                    </NavLink>
+                  ))}
+                </div>
               ))}
             </nav>
 

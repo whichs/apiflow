@@ -166,7 +166,7 @@ export function LoginPage() {
                 className="input input--icon"
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
-                placeholder="name@example.com 或 13800001234"
+                placeholder="name@example.com 或手机号"
                 autoComplete="username"
               />
             </span>

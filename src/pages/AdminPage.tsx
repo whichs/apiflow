@@ -10,6 +10,7 @@ import {
   Layers3,
   PlayCircle,
   ScrollText,
+  Tags,
   ShieldCheck,
   Users,
   Wallet,
@@ -26,9 +27,10 @@ import { getUserById } from '../lib/selectors';
 import { useApp } from '../lib/store';
 import { AdminUsersPanel } from './admin/AdminUsersPanel';
 import { AdminOwnDataPanel } from './admin/AdminOwnDataPanel';
+import { AdminRatingTagsPanel } from './admin/AdminRatingTagsPanel';
 import { useToast } from '../components/Toast';
 
-type AdminTab = 'overview' | 'users' | 'resources' | 'owned' | 'withdrawals' | 'agents' | 'audit';
+type AdminTab = 'overview' | 'users' | 'resources' | 'owned' | 'ratings' | 'withdrawals' | 'agents' | 'audit';
 type ResourceFilter = 'all' | 'review' | 'live' | 'paused';
 
 const TABS: { key: AdminTab; label: string; icon: typeof ShieldCheck }[] = [
@@ -36,6 +38,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof ShieldCheck }[] = [
   { key: 'users', label: '用户管理', icon: Users },
   { key: 'resources', label: '资源审核与风控', icon: Layers3 },
   { key: 'owned', label: '平台自有数据', icon: Database },
+  { key: 'ratings', label: '评级标签', icon: Tags },
   { key: 'withdrawals', label: '提现审核', icon: Wallet },
   { key: 'agents', label: '代理申请', icon: BadgeCheck },
   { key: 'audit', label: '风控与日志', icon: ScrollText },
@@ -395,6 +398,7 @@ export function AdminPage() {
         {tab === 'users' && <AdminUsersPanel />}
 
         {tab === 'owned' && <AdminOwnDataPanel />}
+      {tab === 'ratings' && <AdminRatingTagsPanel />}
 
         {tab === 'resources' && (
           <div className="admin-panel-stack">

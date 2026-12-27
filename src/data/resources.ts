@@ -62,6 +62,8 @@ export interface Resource {
   ownerId?: string;
   ownerName?: string;
   tags: string[];
+  /** 管理员分配的评级标签 id 列表；对应 AppState.ratingTags */
+  ratingTagIds?: string[];
   views?: number;
   favoriteCount?: number;
   credentialFingerprint?: string;

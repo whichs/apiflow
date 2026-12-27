@@ -10,6 +10,7 @@ import {
   type ResourceKind,
   type ResourceQuote,
   type ResourceStatus,
+  STATUS_LABEL,
 } from '../data/resources';
 import {
   inviteCodeFromName,
@@ -29,13 +30,16 @@ import type {
   AgentApplication,
   AppState,
   CooperationRequest,
+  DemanderClientType,
+  MarketEvent,
   Notification,
+  RatingTag,
   ReferralRecord,
   User,
   UserRole,
   Withdrawal,
 } from './types';
-import { USER_ROLE_LABEL } from './types';
+import { DEMANDER_CLIENT_TYPE_LABEL, USER_ROLE_LABEL } from './types';
 
 const STORAGE_KEY = 'aiflow_state_v4';
 const ALL_ROLES: UserRole[] = ['supplier', 'demander', 'reseller', 'admin'];
@@ -44,6 +48,51 @@ const sanitizeRoles = (roles: UserRole[]) =>
   Array.from(new Set(roles)).filter((role): role is UserRole => ALL_ROLES.includes(role));
 
 const isValidTelegram = (value: string) => /^@?[A-Za-z0-9_]{4,32}$/.test(value);
+
+
+const emptyFavorites = (): Record<string, string[]> => ({});
+
+const normalizeAppState = (raw: AppState): AppState => {
+  const users = (raw.users || []).map((user) => ({
+    ...user,
+    roles:
+      Array.isArray(user.roles) && user.roles.length > 0
+        ? sanitizeRoles(user.roles)
+        : (['supplier', 'demander'] as UserRole[]),
+    status: user.status ?? 'active',
+    inviteCode: user.inviteCode === 'AIFLOW88' ? 'APIFLOW88' : user.inviteCode,
+    demanderClientType: user.demanderClientType ?? '',
+  }));
+
+  let userFavorites: Record<string, string[]> =
+    raw.userFavorites && typeof raw.userFavorites === 'object' ? { ...raw.userFavorites } : emptyFavorites();
+
+  // 兼容旧版全局 favorites：归到当前用户名下
+  if ((!raw.userFavorites || Object.keys(raw.userFavorites).length === 0) && Array.isArray(raw.favorites)) {
+    if (raw.currentUserId) {
+      userFavorites[raw.currentUserId] = [...raw.favorites];
+    }
+  }
+
+  const currentFavorites = raw.currentUserId ? userFavorites[raw.currentUserId] ?? [] : [];
+
+  return {
+    ...raw,
+    users,
+    favorites: currentFavorites,
+    userFavorites,
+    marketEvents: Array.isArray(raw.marketEvents) ? raw.marketEvents : [],
+    ratingTags: Array.isArray(raw.ratingTags) ? raw.ratingTags : [],
+    notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
+    auditLogs: Array.isArray(raw.auditLogs) ? raw.auditLogs : [],
+  };
+};
+
+
+export const getUserFavoriteIds = (state: AppState, userId: string | null | undefined) => {
+  if (!userId) return [] as string[];
+  return state.userFavorites?.[userId] ?? state.favorites ?? [];
+};
 
 const loadState = (): AppState => {
   try {
@@ -57,22 +106,13 @@ const loadState = (): AppState => {
         Array.isArray(parsed.notifications) &&
         Array.isArray(parsed.auditLogs)
       ) {
-        parsed.users = parsed.users.map((user) => ({
-          ...user,
-          roles:
-            Array.isArray(user.roles) && user.roles.length > 0
-              ? user.roles
-              : (['supplier', 'demander'] as UserRole[]),
-          status: user.status ?? 'active',
-          inviteCode: user.inviteCode === 'AIFLOW88' ? 'APIFLOW88' : user.inviteCode,
-        }));
-        return parsed;
+        return normalizeAppState(parsed);
       }
     }
   } catch {
     // Ignore malformed storage and rebuild the demo state.
   }
-  return createSeedState();
+  return normalizeAppState(createSeedState());
 };
 
 interface RegisterInput {
@@ -89,6 +129,7 @@ interface ProfilePatch {
   wallet?: string;
   email?: string;
   phone?: string;
+  demanderClientType?: DemanderClientType | '';
 }
 
 interface RequestInput {
@@ -194,6 +235,9 @@ interface AppContextValue {
     applicationId: string,
     decision: 'approve' | 'reject',
   ) => Result;
+  upsertRatingTag: (input: { id?: string; label: string; meaning: string }) => Result;
+  deleteRatingTag: (id: string) => Result;
+  setResourceRatingTags: (resourceId: string, ratingTagIds: string[]) => Result;
   resetDemo: () => void;
 }
 
@@ -214,7 +258,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         if (remote?.state) {
           skipNextPersist.current = true;
-          setState({
+          const normalized = normalizeAppState({
             ...remote.state,
             currentUserId: remote.user?.id ?? remote.state.currentUserId ?? null,
             users: (remote.state.users || []).map((user: User) => ({
@@ -227,6 +271,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               status: user.status ?? 'active',
             })),
           });
+          setState(normalized);
         }
         const cfg = await fetch('/api/auth/config', { credentials: 'include' })
           .then((r) => r.json())
@@ -291,19 +336,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const remote = await fetchState();
     if (remote?.state) {
       skipNextPersist.current = true;
-      setState({
-        ...remote.state,
-        currentUserId: remote.user?.id ?? remote.state.currentUserId ?? null,
-        users: (remote.state.users || []).map((user: User) => ({
-          ...user,
-          password: '',
-          roles:
-            Array.isArray(user.roles) && user.roles.length > 0
-              ? user.roles
-              : (['supplier', 'demander'] as UserRole[]),
-          status: user.status ?? 'active',
-        })),
-      });
+      setState(
+        normalizeAppState({
+          ...remote.state,
+          currentUserId: remote.user?.id ?? remote.state.currentUserId ?? null,
+          users: (remote.state.users || []).map((user: User) => ({
+            ...user,
+            password: '',
+            roles:
+              Array.isArray(user.roles) && user.roles.length > 0
+                ? user.roles
+                : (['supplier', 'demander'] as UserRole[]),
+            status: user.status ?? 'active',
+          })),
+        }),
+      );
     }
   };
 
@@ -327,6 +374,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setState((prev) => ({
         ...prev,
         currentUserId: user.id,
+        favorites: prev.userFavorites?.[user.id] ?? [],
         users: prev.users.map((u) => (u.id === user.id ? { ...u, lastLoginAt: nowISO() } : u)),
       }));
       return { ok: true };
@@ -358,13 +406,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       fresh.users = fresh.users.map((u) =>
         u.id === userId ? { ...u, lastLoginAt: nowISO() } : u,
       );
-      setState(fresh);
+      setState(normalizeAppState(fresh));
       return { ok: true };
     }
     if (demoUser.status === 'disabled') return { ok: false, error: '该体验账号已被停用。' };
     setState((prev) => ({
       ...prev,
       currentUserId: userId,
+      favorites: prev.userFavorites?.[userId] ?? [],
       users: prev.users.map((u) => (u.id === userId ? { ...u, lastLoginAt: nowISO() } : u)),
     }));
     return { ok: true };
@@ -432,6 +481,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
     if (conflict) return { ok: false, error: '该邮箱或手机号已被其他账号使用。' };
 
+    const nextClientType =
+      patch.demanderClientType !== undefined
+        ? patch.demanderClientType
+        : (currentUser.demanderClientType ?? '');
+    if (
+      nextClientType &&
+      !['ip_vendor', 'relay', 'station_owner', 'enterprise_direct', 'private_station', 'retail'].includes(
+        nextClientType,
+      )
+    ) {
+      return { ok: false, error: '客户类型无效。' };
+    }
+
     setState((prev) => ({
       ...prev,
       users: prev.users.map((u) =>
@@ -443,6 +505,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
               telegram: nextTelegram.startsWith('@') || !nextTelegram ? nextTelegram : `@${nextTelegram}`,
               email: nextEmail,
               phone: nextPhone,
+              demanderClientType: nextClientType,
             }
           : u,
       ),
@@ -592,6 +655,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
+
+  const formatQuoteSnapshot = (resource: Resource) =>
+    resource.kind === 'api'
+      ? String(resource.referenceRate ?? resource.quotes[0]?.amount ?? resource.sortPrice)
+      : resource.quotes.map((q) => `${q.label}:${q.amount}`).join(' / ');
+
+  const collectFavoriteUserIds = (prev: AppState, resourceId: string) => {
+    const map = prev.userFavorites ?? {};
+    return Object.entries(map)
+      .filter(([, ids]) => Array.isArray(ids) && ids.includes(resourceId))
+      .map(([userId]) => userId);
+  };
+
+  const appendMarketEvent = (
+    prev: AppState,
+    event: Omit<MarketEvent, 'id' | 'createdAt'> & { createdAt?: string },
+  ): MarketEvent[] => {
+    const next: MarketEvent = {
+      id: uid('mev'),
+      createdAt: event.createdAt ?? nowISO(),
+      resourceId: event.resourceId,
+      resourceName: event.resourceName,
+      kind: event.kind,
+      summary: event.summary,
+      fromLabel: event.fromLabel,
+      toLabel: event.toLabel,
+      actorId: event.actorId,
+    };
+    return [next, ...(prev.marketEvents ?? [])].slice(0, 500);
+  };
+
   const updateResource = (id: string, patch: Partial<Resource>): Result => {
     if (!currentUser) return { ok: false, error: '请先登录。' };
     if (!currentUser.roles.includes('supplier')) {
@@ -600,25 +694,79 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const target = state.resources.find((r) => r.id === id);
     if (!target) return { ok: false, error: '资源不存在。' };
     if (target.ownerId !== currentUser.id) return { ok: false, error: '您只能管理自己上架的资源。' };
-    setState((prev) => ({
-      ...prev,
-      resources: prev.resources.map((r) => {
-        if (r.id !== id) return r;
-        // 来源、来源标签、来源链接与归属不接受 patch 修改；供给方自己的上架来源固定为平台。
-        // 同步目录里挂在该账号名下的 paofu / apikey 记录保持原同步来源，避免被改成平台后来源错乱。
-        const { source: _s, sourceLabel: _sl, sourceUrl: _su, ownerId: _o, id: _id, ...safePatch } = patch;
-        const synced = isExternalSyncedResource(r);
-        return {
-          ...r,
-          ...safePatch,
-          id: r.id,
-          ownerId: r.ownerId,
-          source: synced ? r.source : 'platform',
-          sourceLabel: synced ? r.sourceLabel : r.sourceLabel || '平台自营 · 供给方上架',
-          sourceUrl: synced ? r.sourceUrl : r.sourceUrl ?? '',
-        };
-      }),
-    }));
+
+    const actorId = currentUser.id;
+    setState((prev) => {
+      const before = prev.resources.find((r) => r.id === id);
+      if (!before) return prev;
+      const { source: _s, sourceLabel: _sl, sourceUrl: _su, ownerId: _o, id: _id, ...safePatch } = patch;
+      const synced = isExternalSyncedResource(before);
+      const updated: Resource = {
+        ...before,
+        ...safePatch,
+        id: before.id,
+        ownerId: before.ownerId,
+        source: synced ? before.source : 'platform',
+        sourceLabel: synced ? before.sourceLabel : before.sourceLabel || '平台自营 · 供给方上架',
+        sourceUrl: synced ? before.sourceUrl : before.sourceUrl ?? '',
+        updatedAt: nowISO(),
+        updatedLabel: formatDate(nowISO()),
+      };
+
+      let marketEvents = prev.marketEvents ?? [];
+      const notifications: Notification[] = [];
+      const now = nowISO();
+
+      const beforeQuotes = formatQuoteSnapshot(before);
+      const afterQuotes = formatQuoteSnapshot(updated);
+      if (beforeQuotes !== afterQuotes) {
+        marketEvents = appendMarketEvent(prev, {
+          resourceId: before.id,
+          resourceName: before.name,
+          kind: 'price',
+          summary: `「${before.name}」报价已更新`,
+          fromLabel: beforeQuotes,
+          toLabel: afterQuotes,
+          actorId,
+          createdAt: now,
+        });
+        // refresh prev reference for chaining
+        prev = { ...prev, marketEvents };
+      }
+
+      if (before.status !== updated.status) {
+        marketEvents = appendMarketEvent(prev, {
+          resourceId: before.id,
+          resourceName: before.name,
+          kind: 'status',
+          summary: `「${before.name}」状态变更为${STATUS_LABEL[updated.status]}`,
+          fromLabel: STATUS_LABEL[before.status],
+          toLabel: STATUS_LABEL[updated.status],
+          actorId,
+          createdAt: now,
+        });
+        for (const userId of collectFavoriteUserIds(prev, before.id)) {
+          if (userId === actorId) continue;
+          notifications.push({
+            id: uid('ntf'),
+            userId,
+            title: '收藏资源状态变化',
+            body: `你收藏的「${before.name}」已从${STATUS_LABEL[before.status]}变为${STATUS_LABEL[updated.status]}。`,
+            kind: 'system',
+            createdAt: now,
+            read: false,
+            link: `/resources/${before.id}`,
+          });
+        }
+      }
+
+      return {
+        ...prev,
+        resources: prev.resources.map((r) => (r.id === id ? updated : r)),
+        marketEvents,
+        notifications: [...notifications, ...prev.notifications],
+      };
+    });
     pushAudit(currentUser.id, '更新资源', target.name);
     return { ok: true };
   };
@@ -631,24 +779,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const target = state.resources.find((r) => r.id === id);
     if (!target) return { ok: false, error: '资源不存在。' };
     if (target.ownerId !== currentUser.id) return { ok: false, error: '您只能删除自己上架的资源。' };
-    setState((prev) => ({
-      ...prev,
-      resources: prev.resources.filter((r) => r.id !== id),
-      requests: prev.requests.filter((r) => r.resourceId !== id),
-      favorites: prev.favorites.filter((f) => f !== id),
-    }));
+    setState((prev) => {
+      const userFavorites = Object.fromEntries(
+        Object.entries(prev.userFavorites ?? {}).map(([uid, ids]) => [
+          uid,
+          (ids ?? []).filter((f) => f !== id),
+        ]),
+      );
+      const favorites = (prev.favorites ?? []).filter((f) => f !== id);
+      return {
+        ...prev,
+        resources: prev.resources.filter((r) => r.id !== id),
+        requests: prev.requests.filter((r) => r.resourceId !== id),
+        favorites,
+        userFavorites,
+      };
+    });
     pushAudit(currentUser.id, '删除资源', target.name);
     return { ok: true };
   };
 
   const toggleFavorite = (id: string) => {
     if (!currentUser) return false;
-    setState((prev) => ({
-      ...prev,
-      favorites: prev.favorites.includes(id)
-        ? prev.favorites.filter((f) => f !== id)
-        : [id, ...prev.favorites],
-    }));
+    const userId = currentUser.id;
+    setState((prev) => {
+      const current = prev.userFavorites?.[userId] ?? prev.favorites ?? [];
+      const nextList = current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [id, ...current];
+      return {
+        ...prev,
+        favorites: nextList,
+        userFavorites: {
+          ...(prev.userFavorites ?? {}),
+          [userId]: nextList,
+        },
+      };
+    });
     return true;
   };
 
@@ -1052,29 +1219,60 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notifyBody = `「${target.name}」已恢复上架展示。`;
     }
     const now = nowISO();
-    const notifications: Notification[] = target.ownerId
-      ? [
-          {
+    const actorId = currentUser.id;
+    setState((prev) => {
+      const notifications: Notification[] = [];
+      if (target.ownerId) {
+        notifications.push({
+          id: uid('ntf'),
+          userId: target.ownerId,
+          title: notifyTitle,
+          body: notifyBody,
+          kind: 'system',
+          createdAt: now,
+          read: false,
+          link: '/account/resources',
+        });
+      }
+
+      let marketEvents = prev.marketEvents ?? [];
+      if (target.status !== nextStatus) {
+        marketEvents = appendMarketEvent(prev, {
+          resourceId: target.id,
+          resourceName: target.name,
+          kind: 'status',
+          summary: `「${target.name}」状态变更为${STATUS_LABEL[nextStatus]}`,
+          fromLabel: STATUS_LABEL[target.status],
+          toLabel: STATUS_LABEL[nextStatus],
+          actorId,
+          createdAt: now,
+        });
+        for (const userId of collectFavoriteUserIds(prev, target.id)) {
+          if (userId === actorId || userId === target.ownerId) continue;
+          notifications.push({
             id: uid('ntf'),
-            userId: target.ownerId,
-            title: notifyTitle,
-            body: notifyBody,
+            userId,
+            title: '收藏资源状态变化',
+            body: `你收藏的「${target.name}」已从${STATUS_LABEL[target.status]}变为${STATUS_LABEL[nextStatus]}。`,
             kind: 'system',
             createdAt: now,
             read: false,
-            link: '/account/resources',
-          },
-        ]
-      : [];
-    setState((prev) => ({
-      ...prev,
-      resources: prev.resources.map((r) =>
-        r.id === target.id
-          ? { ...r, status: nextStatus, updatedAt: now, updatedLabel: formatDate(now) }
-          : r,
-      ),
-      notifications: [...notifications, ...prev.notifications],
-    }));
+            link: `/resources/${target.id}`,
+          });
+        }
+      }
+
+      return {
+        ...prev,
+        resources: prev.resources.map((r) =>
+          r.id === target.id
+            ? { ...r, status: nextStatus, updatedAt: now, updatedLabel: formatDate(now) }
+            : r,
+        ),
+        marketEvents,
+        notifications: [...notifications, ...prev.notifications],
+      };
+    });
     pushAudit(currentUser.id, actionLabel, `${target.name} · ${target.kind === 'api' ? 'API 额度' : '跑付号台'}`);
     return { ok: true };
   };
@@ -1219,12 +1417,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!isAdminPlatformResource(target)) {
       return { ok: false, error: '只能删除平台自有数据，不能删除同步或供给方资源。' };
     }
-    setState((prev) => ({
-      ...prev,
-      resources: prev.resources.filter((r) => r.id !== resourceId),
-      requests: prev.requests.filter((r) => r.resourceId !== resourceId),
-      favorites: prev.favorites.filter((f) => f !== resourceId),
-    }));
+    setState((prev) => {
+      const userFavorites = Object.fromEntries(
+        Object.entries(prev.userFavorites ?? {}).map(([uid, ids]) => [
+          uid,
+          (ids ?? []).filter((f) => f !== resourceId),
+        ]),
+      );
+      return {
+        ...prev,
+        resources: prev.resources.filter((r) => r.id !== resourceId),
+        requests: prev.requests.filter((r) => r.resourceId !== resourceId),
+        favorites: (prev.favorites ?? []).filter((f) => f !== resourceId),
+        userFavorites,
+      };
+    });
     pushAudit(
       currentUser.id,
       '删除平台自有资源',
@@ -1611,7 +1818,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ),
       notifications: prev.notifications.filter((n) => n.userId !== target.id),
       agentApplications: prev.agentApplications.filter((a) => a.userId !== target.id),
-      favorites: prev.favorites.filter((id) => !removedResourceIds.has(id)),
+      favorites: (prev.favorites ?? []).filter((id) => !removedResourceIds.has(id)),
+      userFavorites: Object.fromEntries(
+        Object.entries(prev.userFavorites ?? {})
+          .filter(([uid]) => uid !== target.id)
+          .map(([uid, ids]) => [uid, (ids ?? []).filter((id) => !removedResourceIds.has(id))]),
+      ),
     }));
     pushAudit(
       currentUser.id,
@@ -1621,8 +1833,88 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   };
 
+
+  const upsertRatingTag = (input: { id?: string; label: string; meaning: string }): Result => {
+    if (!currentUser) return { ok: false, error: '请先登录。' };
+    if (!currentUser.roles.includes('admin')) {
+      return { ok: false, error: '只有管理员可以维护评级标签。' };
+    }
+    const label = input.label.trim();
+    const meaning = input.meaning.trim();
+    if (label.length < 1) return { ok: false, error: '请填写标签名称。' };
+    if (meaning.length < 2) return { ok: false, error: '请写明该标签的含义。' };
+    const now = nowISO();
+    if (input.id) {
+      const existing = state.ratingTags.find((t) => t.id === input.id);
+      if (!existing) return { ok: false, error: '评级标签不存在。' };
+      const duplicate = state.ratingTags.some(
+        (t) => t.id !== input.id && t.label.toLowerCase() === label.toLowerCase(),
+      );
+      if (duplicate) return { ok: false, error: '已存在同名评级标签。' };
+      setState((prev) => ({
+        ...prev,
+        ratingTags: prev.ratingTags.map((t) =>
+          t.id === input.id ? { ...t, label, meaning, updatedAt: now } : t,
+        ),
+      }));
+      pushAudit(currentUser.id, '更新评级标签', label);
+      return { ok: true, id: input.id };
+    }
+    const duplicate = state.ratingTags.some((t) => t.label.toLowerCase() === label.toLowerCase());
+    if (duplicate) return { ok: false, error: '已存在同名评级标签。' };
+    const tag: RatingTag = { id: uid('rtag'), label, meaning, createdAt: now };
+    setState((prev) => ({
+      ...prev,
+      ratingTags: [tag, ...(prev.ratingTags ?? [])],
+    }));
+    pushAudit(currentUser.id, '新增评级标签', label);
+    return { ok: true, id: tag.id };
+  };
+
+  const deleteRatingTag = (id: string): Result => {
+    if (!currentUser) return { ok: false, error: '请先登录。' };
+    if (!currentUser.roles.includes('admin')) {
+      return { ok: false, error: '只有管理员可以删除评级标签。' };
+    }
+    const target = state.ratingTags.find((t) => t.id === id);
+    if (!target) return { ok: false, error: '评级标签不存在。' };
+    setState((prev) => ({
+      ...prev,
+      ratingTags: prev.ratingTags.filter((t) => t.id !== id),
+      resources: prev.resources.map((r) => ({
+        ...r,
+        ratingTagIds: (r.ratingTagIds ?? []).filter((tagId) => tagId !== id),
+      })),
+    }));
+    pushAudit(currentUser.id, '删除评级标签', target.label);
+    return { ok: true };
+  };
+
+  const setResourceRatingTags = (resourceId: string, ratingTagIds: string[]): Result => {
+    if (!currentUser) return { ok: false, error: '请先登录。' };
+    if (!currentUser.roles.includes('admin')) {
+      return { ok: false, error: '只有管理员可以为资源分配评级标签。' };
+    }
+    const target = state.resources.find((r) => r.id === resourceId);
+    if (!target) return { ok: false, error: '资源不存在。' };
+    const validIds = new Set((state.ratingTags ?? []).map((t) => t.id));
+    const nextIds = Array.from(new Set(ratingTagIds.filter((id) => validIds.has(id))));
+    setState((prev) => ({
+      ...prev,
+      resources: prev.resources.map((r) =>
+        r.id === resourceId ? { ...r, ratingTagIds: nextIds } : r,
+      ),
+    }));
+    pushAudit(
+      currentUser.id,
+      '分配评级标签',
+      `${target.name} · ${nextIds.length} 个标签`,
+    );
+    return { ok: true };
+  };
+
   const resetDemo = () => {
-    const fresh = createSeedState();
+    const fresh = normalizeAppState(createSeedState());
     setState(fresh);
   };
 
@@ -1663,6 +1955,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     adminSyncExternalCatalog,
     adminProcessWithdrawal,
     adminProcessAgentApplication,
+    upsertRatingTag,
+    deleteRatingTag,
+    setResourceRatingTags,
     resetDemo,
   };
 

@@ -14,7 +14,7 @@ import {
   resourceCopyText,
   timeAgo,
 } from '../lib/format';
-import { useApp } from '../lib/store';
+import { getUserFavoriteIds, useApp } from '../lib/store';
 import { useToast } from './Toast';
 import { PlatformIcon } from './PlatformIcon';
 
@@ -22,7 +22,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
   const { currentUser, state, toggleFavorite } = useApp();
   const toast = useToast();
   const navigate = useNavigate();
-  const favorite = state.favorites.includes(resource.id);
+  const favorite = getUserFavoriteIds(state, currentUser?.id).includes(resource.id);
   const isApi = resource.kind === 'api';
   const apiIsPlatformRate = resource.source === 'apikey';
   const apiRateValue = resource.referenceRate ?? resource.quotes[0]?.amount ?? resource.sortPrice;

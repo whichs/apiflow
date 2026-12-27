@@ -2,6 +2,32 @@ import type { Resource } from '../data/resources';
 
 export type UserRole = 'supplier' | 'demander' | 'reseller' | 'admin';
 
+/** 需求方客户类型标签（信息分类，不是新登录角色） */
+export type DemanderClientType =
+  | 'ip_vendor'
+  | 'relay'
+  | 'station_owner'
+  | 'enterprise_direct'
+  | 'private_station'
+  | 'retail';
+
+export const DEMANDER_CLIENT_TYPES: {
+  key: DemanderClientType;
+  label: string;
+  hint: string;
+}[] = [
+  { key: 'ip_vendor', label: 'IP厂商', hint: '提供网络或代理相关能力的下游客户' },
+  { key: 'relay', label: '中转站', hint: '中转或聚合类下游客户' },
+  { key: 'station_owner', label: '台主', hint: '自营号台的下游客户' },
+  { key: 'enterprise_direct', label: '大厂直营', hint: '大型平台或直营渠道客户' },
+  { key: 'private_station', label: '私台', hint: '私有号台运营方' },
+  { key: 'retail', label: '散户', hint: '个人或小规模用量客户' },
+];
+
+export const DEMANDER_CLIENT_TYPE_LABEL: Record<DemanderClientType, string> = Object.fromEntries(
+  DEMANDER_CLIENT_TYPES.map((item) => [item.key, item.label]),
+) as Record<DemanderClientType, string>;
+
 export const USER_ROLE_LABEL: Record<UserRole, string> = {
   supplier: '供给方',
   demander: '需求方',
@@ -40,6 +66,8 @@ export interface User {
   agentStatus?: 'none' | 'pending' | 'approved';
   twoFactorEnabled?: boolean;
   resellerMarkup?: number;
+  /** 仅需求方使用的客户类型标签；用户自选，不编造 */
+  demanderClientType?: DemanderClientType | '';
 }
 
 export interface CooperationRequest {
@@ -130,6 +158,28 @@ export interface AuditLog {
   createdAt: string;
 }
 
+/** 资源报价或状态变化记录；只从功能上线后开始积累 */
+export interface MarketEvent {
+  id: string;
+  resourceId: string;
+  resourceName: string;
+  kind: 'price' | 'status';
+  summary: string;
+  fromLabel?: string;
+  toLabel?: string;
+  createdAt: string;
+  actorId?: string;
+}
+
+/** 管理员维护的评级标签定义；不自动打分 */
+export interface RatingTag {
+  id: string;
+  label: string;
+  meaning: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface AppState {
   currentUserId: string | null;
   users: User[];
@@ -139,7 +189,12 @@ export interface AppState {
   withdrawals: Withdrawal[];
   referrals: ReferralRecord[];
   notifications: Notification[];
+  /** @deprecated 兼容旧本地数据；运行时以 userFavorites 为准 */
   favorites: string[];
+  /** 按用户隔离的收藏列表 */
+  userFavorites: Record<string, string[]>;
+  marketEvents: MarketEvent[];
+  ratingTags: RatingTag[];
   agentApplications: AgentApplication[];
   auditLogs: AuditLog[];
   /** 站点公开内容，来自数据库；缺失时前端退回静态内容 */

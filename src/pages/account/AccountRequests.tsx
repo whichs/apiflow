@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -7,6 +7,7 @@ import {
   Handshake,
   Inbox,
   Send,
+  MoreHorizontal,
   UserRound,
   X,
 } from 'lucide-react';
@@ -18,6 +19,52 @@ import { formatDate, formatShortDate, timeAgo, cn } from '../../lib/format';
 import { getIncomingRequests, getOutgoingRequests } from '../../lib/selectors';
 import { useApp } from '../../lib/store';
 import { useToast } from '../../components/Toast';
+
+
+function RowActionsMenu({
+  label,
+  children,
+}: {
+  label: string;
+  children: (close: () => void) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDoc);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div className="row-actions-menu" ref={ref}>
+      <button
+        type="button"
+        className="row-actions-trigger"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <MoreHorizontal size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="row-actions-pop" role="menu">
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const tone = (status: CooperationRequest['status']) => {
   if (status === 'pending') return 'warning';
@@ -32,6 +79,7 @@ export function AccountRequests() {
   const [tab, setTab] = useState<'incoming' | 'outgoing'>(() =>
     currentUser?.roles.includes('supplier') ? 'incoming' : 'outgoing',
   );
+  const [statusFilter, setStatusFilter] = useState<'all' | CooperationRequest['status']>('all');
 
   if (!currentUser) return null;
   const canSupply = currentUser.roles.includes('supplier');
@@ -63,6 +111,14 @@ export function AccountRequests() {
   const incoming = getIncomingRequests(state, currentUser.id);
   const outgoing = getOutgoingRequests(state, currentUser.id);
   const list = effectiveTab === 'incoming' ? incoming : outgoing;
+  const visibleList = list.filter((request) => statusFilter === 'all' || request.status === statusFilter);
+  const statusFilters: { key: 'all' | CooperationRequest['status']; label: string }[] = [
+    { key: 'all', label: '全部' },
+    { key: 'pending', label: REQUEST_STATUS_LABEL.pending },
+    { key: 'confirmed', label: REQUEST_STATUS_LABEL.confirmed },
+    { key: 'rejected', label: REQUEST_STATUS_LABEL.rejected },
+    { key: 'completed', label: REQUEST_STATUS_LABEL.completed },
+  ];
   const pendingIncoming = incoming.filter((r) => r.status === 'pending').length;
   const pendingOutgoing = outgoing.filter((r) => r.status === 'pending').length;
 
@@ -133,121 +189,137 @@ export function AccountRequests() {
           </Link>
         </div>
       ) : (
-        <div className="request-list">
-          {list.map((request) => (
-            <article className="request-card" key={request.id}>
-              <header className="request-card-head">
-                <div>
-                  <span className="request-direction">
-                    {effectiveTab === 'incoming' ? (
-                      <>
-                        <UserRound size={14} aria-hidden="true" />
-                        来自 {request.buyerName}
-                      </>
-                    ) : (
-                      <>
-                        <Send size={14} aria-hidden="true" />
-                        发给 {request.supplierName}
-                      </>
-                    )}
-                  </span>
-                  <h3>
-                    <Link to={`/resources/${request.resourceId}`}>{request.resourceName}</Link>
-                  </h3>
-                  <p>
-                    {request.resourceKind === 'api' ? 'API 额度' : '跑付号台'} · {request.channel} ·{' '}
-                    {timeAgo(request.createdAt)}
-                  </p>
-                </div>
-                <span className={cn('status-badge', `status-badge--${tone(request.status)}`)}>
-                  <span className="status-dot" aria-hidden="true" />
-                  {REQUEST_STATUS_LABEL[request.status]}
-                </span>
-              </header>
-
-              <dl className="request-info-grid">
-                <div>
-                  <dt>期望数量</dt>
-                  <dd>{request.quantity}</dd>
-                </div>
-                <div>
-                  <dt>目标报价</dt>
-                  <dd>{request.targetPrice || '接受当前报价'}</dd>
-                </div>
-                <div>
-                  <dt>联系方式</dt>
-                  <dd>{request.contact}</dd>
-                </div>
-                <div>
-                  <dt>提交时间</dt>
-                  <dd>{formatDate(request.createdAt)}</dd>
-                </div>
-              </dl>
-
-              {request.note && (
-                <div className="request-note">
-                  <span>备注</span>
-                  <p>{request.note}</p>
-                </div>
-              )}
-
-              <footer className="request-card-foot">
-                <span className="request-status-note">
-                  {request.status === 'pending' && (
-                    <>
-                      <Clock3 size={14} aria-hidden="true" />
-                      {effectiveTab === 'incoming'
-                        ? '请在核对资源、报价与结算条件后处理该申请。'
-                        : '等待供给方确认，结果会通过通知中心告知。'}
-                    </>
-                  )}
-                  {request.status === 'confirmed' && (
-                    <>
-                      <Check size={14} aria-hidden="true" />
-                      已确认合作，请通过上方联系方式继续沟通履约细节。
-                    </>
-                  )}
-                  {request.status === 'rejected' && (
-                    <>
-                      <X size={14} aria-hidden="true" />
-                      对方已婉拒本次申请，你可以继续浏览其他资源。
-                    </>
-                  )}
-                  {request.status === 'completed' && (
-                    <>
-                      <Check size={14} aria-hidden="true" />
-                      合作已完成，记录保留在账户中。
-                    </>
-                  )}
-                </span>
-                {effectiveTab === 'incoming' && request.status === 'pending' && (
-                  <div className="request-actions">
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-small"
-                      onClick={() => respond(request, 'rejected')}
-                    >
-                      婉拒
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-small"
-                      onClick={() => respond(request, 'confirmed')}
-                    >
-                      <Check size={15} aria-hidden="true" />
-                      确认合作
-                    </button>
-                  </div>
+        <div className="account-table-card">
+          <div className="account-table-toolbar">
+            <div className="filter-chips" role="group" aria-label="按状态筛选合作申请">
+              {statusFilters.map((item) => {
+                const count =
+                  item.key === 'all'
+                    ? list.length
+                    : list.filter((request) => request.status === item.key).length;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={cn('chip-button', statusFilter === item.key && 'is-active')}
+                    onClick={() => setStatusFilter(item.key)}
+                  >
+                    {item.label} {count}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="account-table-count">
+              显示 <strong>{visibleList.length}</strong> / {list.length} 条
+            </span>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table account-compact-table account-compact-table--requests">
+              <thead>
+                <tr>
+                  <th scope="col">{effectiveTab === 'incoming' ? '需求方' : '供给方'}</th>
+                  <th scope="col">资源</th>
+                  <th scope="col">期望数量</th>
+                  <th scope="col">目标报价</th>
+                  <th scope="col">联系方式</th>
+                  <th scope="col">提交时间</th>
+                  <th scope="col">状态</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleList.map((request) => (
+                  <tr key={request.id}>
+                    <td>{effectiveTab === 'incoming' ? request.buyerName : request.supplierName}</td>
+                    <td>
+                      <Link to={`/resources/${request.resourceId}`} className="account-table-link">
+                        {request.resourceName}
+                      </Link>
+                      <span className="account-table-sub">
+                        {request.resourceKind === 'api' ? 'API 额度' : '跑付号台'} · {request.channel}
+                      </span>
+                      {request.note && <span className="account-table-desc">备注：{request.note}</span>}
+                    </td>
+                    <td>{request.quantity}</td>
+                    <td>{request.targetPrice || '接受当前报价'}</td>
+                    <td>{request.contact}</td>
+                    <td>
+                      <span className="table-date">{formatDate(request.createdAt)}</span>
+                      <span className="account-table-sub">{timeAgo(request.createdAt)}</span>
+                    </td>
+                    <td>
+                      <span className={cn('status-badge', `status-badge--${tone(request.status)}`)}>
+                        <span className="status-dot" aria-hidden="true" />
+                        {REQUEST_STATUS_LABEL[request.status]}
+                      </span>
+                      <span className="account-table-desc">
+                        {request.status === 'pending' &&
+                          (effectiveTab === 'incoming'
+                            ? '请在核对资源、报价与结算条件后处理该申请。'
+                            : '等待供给方确认，结果会通过通知中心告知。')}
+                        {request.status === 'confirmed' && '已确认合作，请通过联系方式继续沟通履约细节。'}
+                        {request.status === 'rejected' && '对方已婉拒本次申请，你可以继续浏览其他资源。'}
+                        {request.status === 'completed' && '合作已完成，记录保留在账户中。'}
+                      </span>
+                    </td>
+                    <td>
+                      <RowActionsMenu label={`${request.resourceName} 的操作`}>
+                        {(close) => (
+                          <>
+                            <Link
+                              to={`/resources/${request.resourceId}`}
+                              role="menuitem"
+                              className="row-actions-item"
+                              onClick={close}
+                            >
+                              查看资源
+                            </Link>
+                            {effectiveTab === 'incoming' && request.status === 'pending' && (
+                              <>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="row-actions-item"
+                                  onClick={() => {
+                                    close();
+                                    respond(request, 'confirmed');
+                                  }}
+                                >
+                                  <Check size={14} aria-hidden="true" />
+                                  确认合作
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="row-actions-item"
+                                  onClick={() => {
+                                    close();
+                                    respond(request, 'rejected');
+                                  }}
+                                >
+                                  <X size={14} aria-hidden="true" />
+                                  婉拒
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </RowActionsMenu>
+                    </td>
+                  </tr>
+                ))}
+                {visibleList.length === 0 && (
+                  <tr>
+                    <td colSpan={8}>
+                      <div className="table-empty">
+                        <p>当前筛选条件下没有合作申请。</p>
+                      </div>
+                    </td>
+                  </tr>
                 )}
-                {effectiveTab === 'outgoing' && (
-                  <Link to={`/resources/${request.resourceId}`} className="btn btn-ghost btn-small">
-                    查看资源
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                )}
-              </footer>
-            </article>
-          ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
